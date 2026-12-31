@@ -89,7 +89,8 @@ jobs:
           generate_release_notes: true
 
       - name: Publish to PyPI
+        # Uses PyPI Trusted Publishing (OIDC) — no API token needed.
+        # A Trusted Publisher for this repo/workflow must be configured in
+        # PyPI first (Project → Management → Trusted Publishers), otherwise
+        # this step fails loudly. GitHub Release above is unaffected.
         uses: pypa/gh-action-pypi-publish@release/v1
-        continue-on-error: true
-        with:
-          password: ${{ secrets.PYPI_API_TOKEN }}
