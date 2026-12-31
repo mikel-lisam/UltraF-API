@@ -64,6 +64,10 @@ jobs:
     # gets published to the GitHub Release (and PyPI).
     if: always()
     runs-on: ubuntu-latest
+    # Required for PyPI Trusted Publishing (OIDC): lets GitHub issue a
+    # short-lived OIDC token to the publish step. Scoped to this job only.
+    permissions:
+      id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
