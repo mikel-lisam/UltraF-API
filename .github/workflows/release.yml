@@ -11,6 +11,10 @@ jobs:
   build:
     name: Build wheel (${{ matrix.os }})
     strategy:
+      # Build every platform even if one fails, so a single platform-specific
+      # build error (e.g. a Windows-only toolchain issue) never blocks the
+      # wheels that did build from being published.
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -56,6 +60,9 @@ jobs:
   release:
     name: Publish to PyPI and GitHub Release
     needs: [build, sdist]
+    # Run even if some build jobs failed, so every wheel that was built still
+    # gets published to the GitHub Release (and PyPI).
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
