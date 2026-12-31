@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/mikel-lisam/UltraF-API/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-2b6fff" alt="License" /></a>
+  <a href="https://github.com/mikel-lisam/UltraF-API/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2b6fff" alt="License" /></a>
   <a href="https://github.com/mikel-lisam/UltraF-API/blob/main/README.md"><img src="https://img.shields.io/badge/readme-complete-2b6fff" alt="Readme" /></a>
   <a href="docs/index.md"><img src="https://img.shields.io/badge/docs-live-2b6fff" alt="Docs" /></a>
   <img src="https://img.shields.io/badge/python-3.11+-2b6fff" alt="Python" />
@@ -182,7 +182,7 @@ The full documentation is organized into focused sections:
 
 ## License
 
-UltraF is released under the **MIT License**. See [LICENSE](LICENSE) for the full text.
+UltraF is released under the **Apache License 2.0**. See [LICENSE](LICENSE) for the full text.
 
 ---
 

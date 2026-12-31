@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "A typed Python web framework with native and Studio integrations"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "MIT"}
+license = {text = "Apache-2.0"}
 authors = [{name = "UltraF contributors"}]
 classifiers = [
   "Programming Language :: Python :: 3",
@@ -16,7 +16,7 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Framework :: AsyncIO",
-  "License :: OSI Approved :: MIT License",
+  "License :: OSI Approved :: Apache Software License",
 ]
 dependencies = ["uvicorn>=0.29"]
 
