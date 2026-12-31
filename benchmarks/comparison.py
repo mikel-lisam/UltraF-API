@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run benchmark scenarios and write a JSON report."""
 from __future__ import annotations
+
 import argparse
 import importlib.util
 import json

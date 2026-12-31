@@ -1,5 +1,6 @@
 from ultraf import Application
 
+
 def run():
     app = Application()
     @app.get("/")

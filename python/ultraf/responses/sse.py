@@ -1,6 +1,7 @@
 """Server-sent events response."""
 from .streaming import StreamingResponse
 
+
 def _events(data, event=None, id=None):
     if event:
         yield f"event: {event}\n".encode()
@@ -20,5 +21,6 @@ class SSEResponse(StreamingResponse):
                 data = content if isinstance(content, str) else json.dumps(content)
             content = _events(data)
         super().__init__(content, status_code=status_code, headers=headers, media_type="text/event-stream")
+        # ``Connection`` is a hop-by-hop header that HTTP/2 forbids; the
+        # ``no-cache`` directive keeps proxies from buffering the stream.
         self.headers["cache-control"] = "no-cache"
-        self.headers["connection"] = "keep-alive"

@@ -1,6 +1,7 @@
 """Asyncio queue abstraction."""
 import asyncio
 
+
 class Queue:
     def __init__(self, maxsize: int = 0) -> None:
         self._queue: asyncio.Queue[object] = asyncio.Queue(maxsize=maxsize)

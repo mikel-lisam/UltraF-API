@@ -1,5 +1,7 @@
 import asyncio
+
 from ultraf.background import Queue, Worker
+
 
 def test_worker_processes_queue_items():
     async def scenario():

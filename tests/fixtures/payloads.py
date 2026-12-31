@@ -1,6 +1,7 @@
 """Common JSON payloads."""
 import pytest
 
+
 @pytest.fixture
 def user_payload():
     return {"name": "Ada", "email": "ada@example.com", "age": 36}

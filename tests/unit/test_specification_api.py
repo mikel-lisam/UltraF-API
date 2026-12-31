@@ -1,9 +1,9 @@
 """Regression tests for the public API and HTTP semantics in specification 0.2."""
 from ultraf import (
+    HTTP,
     Depends,
     Field,
     Headers,
-    HTTP,
     Model,
     Response,
     UltraF,

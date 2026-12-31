@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the top-level public API can be imported."""
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
 sys.path.insert(0, str(ROOT / "python"))

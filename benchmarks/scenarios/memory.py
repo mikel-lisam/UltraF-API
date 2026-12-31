@@ -1,5 +1,6 @@
 import tracemalloc
 
+
 def run():
     tracemalloc.start()
     value = [{"index": index, "value": str(index)} for index in range(100)]

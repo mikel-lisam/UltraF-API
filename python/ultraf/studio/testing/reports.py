@@ -1,6 +1,7 @@
 """Test report generation."""
 from .runners import TestRunResult
 
+
 def build_report(results: list[TestRunResult]) -> dict:
     passed = sum(result.passed for result in results)
     return {"total": len(results), "passed": passed, "failed": len(results) - passed,

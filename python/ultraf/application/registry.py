@@ -1,6 +1,7 @@
 """Named application registry."""
 from .app import Application
 
+
 class ApplicationRegistry:
     def __init__(self) -> None:
         self._applications: dict[str, Application] = {}

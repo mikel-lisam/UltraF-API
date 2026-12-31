@@ -1,5 +1,7 @@
 """Small, thread-safe-friendly application state container."""
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import Any
+
 
 class State:
     def __init__(self, **values: Any) -> None:

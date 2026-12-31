@@ -1,6 +1,7 @@
-from ultraf.studio.origin_policy import OriginPolicy
-from ultraf.security import SSRFGuard
 from ultraf.logging import redact
+from ultraf.security import SSRFGuard
+from ultraf.studio.origin_policy import OriginPolicy
+
 
 def test_studio_security_defaults():
     assert not OriginPolicy(["https://studio.example"]).allows("https://evil.example")

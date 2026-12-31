@@ -2,6 +2,7 @@
 from ..storage import StudioStore
 from ..testing import TestRunner
 
+
 def list_tests(store: StudioStore):
     return store.list_tests()
 

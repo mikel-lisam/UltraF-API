@@ -2,6 +2,7 @@
 import pytest
 from ultraf import Application
 
+
 @pytest.fixture
 def sample_app():
     app = Application()

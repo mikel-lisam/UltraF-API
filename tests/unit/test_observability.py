@@ -1,5 +1,7 @@
 import asyncio
+
 from ultraf.observability import Metrics, health
+
 
 def test_metrics():
     metrics = Metrics()

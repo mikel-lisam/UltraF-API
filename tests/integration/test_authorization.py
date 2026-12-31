@@ -1,5 +1,6 @@
 from ultraf.security import AuthorizationPolicy, User
 
+
 def test_roles():
     policy = AuthorizationPolicy(required_roles={"admin"})
     assert policy.check(User("1", roles={"admin"}))

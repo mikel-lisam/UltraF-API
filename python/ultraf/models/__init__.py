@@ -1,6 +1,6 @@
 from .base import BaseModel, Model
-from .fields import Field, FieldInfo
 from .errors import ValidationError
-from .types import JSONValue, Identifier
+from .fields import Field, FieldInfo
+from .types import Identifier, JSONValue
 
 __all__ = ["BaseModel", "Model", "Field", "FieldInfo", "ValidationError", "JSONValue", "Identifier"]

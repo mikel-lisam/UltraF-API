@@ -1,6 +1,7 @@
 """Saved request operations."""
 from ..storage import StudioStore
 
+
 def list_requests(store: StudioStore, collection_id: str | None = None):
     return store.list_requests(collection_id)
 

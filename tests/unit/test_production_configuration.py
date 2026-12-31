@@ -8,7 +8,6 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-
 from ultraf.configuration import load_profile, load_settings
 from ultraf.database import Connection, ConnectionPool, Engine
 from ultraf.database.migrations import Migration, MigrationRunner
@@ -118,9 +117,8 @@ def test_connection_pool_close_wakes_pending_acquirer():
 def test_file_pool_allows_independent_connections(tmp_path):
     async def scenario():
         pool = ConnectionPool(f"sqlite:///{tmp_path / 'pool.db'}", size=2)
-        async with pool.acquire() as first:
-            async with pool.acquire() as second:
-                assert first is not second
+        async with pool.acquire() as first, pool.acquire() as second:
+            assert first is not second
         await pool.close()
 
     asyncio.run(scenario())

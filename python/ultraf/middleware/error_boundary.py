@@ -1,7 +1,8 @@
-from ultraf.responses import JSONResponse
 from ultraf.exceptions import HTTPException
+from ultraf.responses import JSONResponse
 
 from .base import BaseMiddleware
+
 
 class ErrorBoundaryMiddleware(BaseMiddleware):
     async def __call__(self, request, call_next):

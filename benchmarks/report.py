@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Print a benchmark report and optionally compare it with a baseline."""
 from __future__ import annotations
+
 import argparse
 import json
 from pathlib import Path

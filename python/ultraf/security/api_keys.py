@@ -3,6 +3,7 @@ import hashlib
 import secrets
 from dataclasses import dataclass
 
+
 @dataclass
 class APIKey:
     key_id: str

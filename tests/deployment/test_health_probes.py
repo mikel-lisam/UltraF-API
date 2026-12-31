@@ -1,6 +1,7 @@
 from ultraf import Application
 from ultraf.testing import TestClient
 
+
 def test_health_probes():
     app = Application()
     @app.get("/health/live")

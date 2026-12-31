@@ -2,6 +2,7 @@
 import inspect
 from collections.abc import Callable
 
+
 class BackgroundTasks:
     def __init__(self) -> None:
         self.tasks: list[tuple[Callable, tuple, dict]] = []

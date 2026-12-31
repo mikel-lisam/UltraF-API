@@ -1,6 +1,8 @@
 import asyncio
+
 from ultraf import Application
 from ultraf.studio.execution import NativeExecutor
+
 
 def test_native_execution():
     async def scenario():

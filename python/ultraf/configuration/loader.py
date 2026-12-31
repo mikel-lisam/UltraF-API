@@ -69,6 +69,11 @@ def load_settings(path: str | Path | None = None, **overrides) -> Settings:
             "secret_key",
             "secure_cookies",
             "csrf_enabled",
+            "rate_limit_requests",
+            "rate_limit_window_seconds",
+            "max_request_bytes",
+            "max_header_bytes",
+            "allow_private_networks",
         ):
             if key in security:
                 file_values[key] = security[key]

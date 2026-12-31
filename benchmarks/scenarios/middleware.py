@@ -1,4 +1,5 @@
 import asyncio
+
 from ultraf import Application
 from ultraf.middleware import RequestIDMiddleware
 from ultraf.requests import Request

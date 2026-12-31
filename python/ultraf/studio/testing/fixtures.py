@@ -1,6 +1,7 @@
 """Fixture data helpers."""
-from pathlib import Path
 import json
+from pathlib import Path
+
 
 class Fixtures:
     def __init__(self, values: dict | None = None) -> None:

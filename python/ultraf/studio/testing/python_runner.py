@@ -1,6 +1,8 @@
 """Python test runner for trusted, explicitly supplied callables."""
 import inspect
+
 from .runners import TestRunner, TestRunResult
+
 
 class PythonRunner(TestRunner):
     async def run_callable(self, function, *args, **kwargs) -> TestRunResult:

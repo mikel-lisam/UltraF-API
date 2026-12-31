@@ -3,7 +3,9 @@ import asyncio
 import shutil
 import tempfile
 from pathlib import Path
+
 from .runners import TestRunResult
+
 
 class JavaScriptRunner:
     def __init__(self, timeout: float = 10) -> None:
@@ -18,7 +20,7 @@ class JavaScriptRunner:
             process = await asyncio.create_subprocess_exec("node", str(path), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
             try:
                 stdout, stderr = await asyncio.wait_for(process.communicate(), self.timeout)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 process.kill()
                 await process.communicate()
                 return TestRunResult("javascript_test", False, error="JavaScript test timed out")

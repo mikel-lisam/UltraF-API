@@ -1,5 +1,6 @@
 import pytest
-from ultraf.testing import TestClient, AsyncClient
+from ultraf.testing import AsyncClient, TestClient
+
 
 @pytest.fixture
 def test_client(sample_app):

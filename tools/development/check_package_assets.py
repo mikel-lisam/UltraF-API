@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Verify Studio manifest references and asset files."""
-from pathlib import Path
 import json
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
 ASSETS = ROOT / "python/ultraf/studio/assets"

@@ -1,6 +1,8 @@
 """Extract values from responses for later test steps."""
 from typing import Any
+
 from .assertions import _get_path
+
 
 def extract(response, path: str, variable: str, variables: dict | None = None) -> dict:
     variables = variables if variables is not None else {}

@@ -1,6 +1,7 @@
 """Database test helpers."""
 from contextlib import asynccontextmanager
 
+
 @asynccontextmanager
 async def transaction(connection):
     await connection.begin()

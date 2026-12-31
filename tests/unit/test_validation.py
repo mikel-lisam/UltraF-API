@@ -1,7 +1,8 @@
 import pytest
-from ultraf.models import BaseModel
 from ultraf.exceptions import ValidationException
-from ultraf.security import verify_password, hash_password
+from ultraf.models import BaseModel
+from ultraf.security import hash_password, verify_password
+
 
 class Item(BaseModel):
     name: str

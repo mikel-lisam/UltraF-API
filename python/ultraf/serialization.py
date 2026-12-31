@@ -9,15 +9,36 @@ from enum import Enum
 from typing import Any
 from uuid import UUID
 
+_SECRET_MASK = "***********"
+
+
+def _secret_str_type():
+    """Return the SecretStr class, or None when the security module is absent.
+
+    Imported lazily so this dependency-free serialization module never creates
+    an import cycle with the security package.
+    """
+    try:
+        from ultraf.security.secrets import SecretStr
+
+        return SecretStr
+    except Exception:  # pragma: no cover - security module always available
+        return None
+
 
 def to_jsonable(value: Any) -> Any:
     """Convert common Python values into JSON-compatible values.
 
     Model instances are handled through their public ``model_dump`` interface,
     which keeps this module independent of the model implementation.
+    ``SecretStr`` values are replaced with a fixed mask so secrets never reach
+    a JSON response, a log line, or a serialized payload.
     """
     if value is None or isinstance(value, (str, int, float, bool)):
         return value
+    secret_type = _secret_str_type()
+    if secret_type is not None and isinstance(value, secret_type):
+        return _SECRET_MASK
     if isinstance(value, Enum):
         return to_jsonable(value.value)
     if isinstance(value, (datetime, date)):

@@ -6,7 +6,6 @@ import hashlib
 import hmac
 
 import pytest
-
 from ultraf import Application
 from ultraf.middleware import CORSMiddleware
 from ultraf.observability.health import HealthRegistry, HealthStatus

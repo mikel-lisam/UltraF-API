@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the required top-level architecture directories."""
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
 REQUIRED = ["python/ultraf", "native/rust/crates", "native/c/ultraf-sys", "services/ultraf-worker", "studio-ui/src", "tests", "docs"]

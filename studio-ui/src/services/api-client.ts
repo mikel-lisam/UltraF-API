@@ -1,4 +1,5 @@
 import type { ApiErrorShape } from '../types/api';
+import { authHeaders, clearAuth } from './auth-service';
 
 export class ApiError extends Error {
   status: number;
@@ -13,6 +14,9 @@ export class ApiClient {
 
   async request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const headers = new Headers(init.headers);
+    for (const [key, value] of Object.entries(authHeaders())) {
+      headers.set(key, value);
+    }
     if (init.body && !headers.has('content-type')) headers.set('content-type', 'application/json');
     const response = await fetch(`${this.baseUrl}${path}`, { ...init, headers });
     const text = await response.text();
@@ -21,6 +25,11 @@ export class ApiClient {
       try { data = JSON.parse(text); } catch { data = text; }
     }
     if (!response.ok) {
+      if (response.status === 401) {
+        // The session expired or was rejected; drop stored credentials so the
+        // UI can fall back to the login screen.
+        clearAuth();
+      }
       const details = data && typeof data === 'object' ? data as ApiErrorShape : undefined;
       throw new ApiError(response.status, details?.detail ? String(details.detail) : `Request failed (${response.status})`, details);
     }

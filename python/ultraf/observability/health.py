@@ -6,7 +6,7 @@ import inspect
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -78,7 +78,7 @@ class HealthRegistry:
                 if inspect.isawaitable(value):
                     value = await asyncio.wait_for(value, timeout=self.timeout)
             return name, _result_value(value)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.warning("Health check %s timed out", name)
             return name, "error"
         except asyncio.CancelledError:
@@ -101,7 +101,7 @@ class HealthRegistry:
         return {
             "status": "ok" if healthy else "degraded",
             "checks": results,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
 
 

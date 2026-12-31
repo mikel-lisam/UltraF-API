@@ -1,6 +1,8 @@
 import asyncio
+
 from ultraf.dependencies import Depends
 from ultraf.requests import Request
+
 
 async def current_user():
     return {"name": "Ada"}

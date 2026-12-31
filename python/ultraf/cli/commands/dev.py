@@ -8,8 +8,8 @@ def run(
     reload: bool = False,
     log_level: str = "info",
 ) -> None:
-    from ..diagnostics import load_app
     from ...server import run_sync
+    from ..diagnostics import load_app
 
     print(f"Starting UltraF on http://{host}:{port} (reload={reload})")
     app = None if reload else load_app(location)

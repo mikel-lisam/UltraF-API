@@ -1,5 +1,7 @@
 import asyncio
+
 from ultraf.background import BackgroundTasks
+
 
 def test_background_tasks():
     async def scenario():

@@ -1,6 +1,9 @@
 """Route naming utilities."""
+from typing import cast
+
+
 def route_name(endpoint) -> str:
-    return getattr(endpoint, "__name__", endpoint.__class__.__name__)
+    return cast(str, getattr(endpoint, "__name__", endpoint.__class__.__name__))
 
 def unique_name(routes, name: str) -> str:
     names = {route.name for route in routes}

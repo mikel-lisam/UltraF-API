@@ -1,6 +1,7 @@
 """Role and permission helpers."""
 from dataclasses import dataclass, field
 
+
 @dataclass
 class Role:
     name: str

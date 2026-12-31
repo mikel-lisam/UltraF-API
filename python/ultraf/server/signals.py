@@ -1,6 +1,7 @@
 """Signal handling for server processes."""
 import signal
 
+
 def install_signal_handlers(loop, shutdown_callback) -> None:
     for sig in (signal.SIGINT, signal.SIGTERM):
         try:

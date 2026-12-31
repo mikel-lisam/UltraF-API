@@ -1,6 +1,7 @@
 import pytest
 from ultraf.database import Engine
 
+
 @pytest.fixture
 def database():
     engine = Engine("sqlite:///:memory:")

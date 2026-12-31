@@ -1,5 +1,7 @@
 import asyncio
+
 from ultraf.requests import Request
+
 
 def test_request_json_and_headers():
     request = Request("POST", "/echo?x=1", headers={"Content-Type": "application/json"}, body=b'{"a": 1}')

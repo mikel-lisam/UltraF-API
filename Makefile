@@ -1,5 +1,5 @@
 PYTHON ?= python3
-.PHONY: install dev test lint format native rust-tests go-tests studio studio-build build
+.PHONY: install dev test lint format config-lint native rust-tests go-tests studio studio-build build
 
 install:
 	$(PYTHON) -m pip install -e '.[dev]'
@@ -16,6 +16,10 @@ lint:
 
 format:
 	$(PYTHON) -m ruff format python tests benchmarks tools
+
+config-lint:
+	taplo fmt --all -- --check
+	typos .
 
 native:
 	cargo build --workspace --release

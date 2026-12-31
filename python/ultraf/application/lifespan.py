@@ -1,7 +1,8 @@
 """Lifespan hooks for application startup and shutdown."""
-from contextlib import asynccontextmanager
-from typing import Callable
 import inspect
+from collections.abc import Callable
+from contextlib import asynccontextmanager
+
 
 @asynccontextmanager
 async def lifespan(app):

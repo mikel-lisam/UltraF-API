@@ -1,5 +1,6 @@
 """CORS middleware with explicit origin and credential safeguards."""
 from ultraf.responses import Response
+
 from .base import BaseMiddleware
 
 

@@ -1,7 +1,9 @@
 """Test runner orchestration."""
 from dataclasses import dataclass
-from .assertions import evaluate, AssertionFailure
+
 from ..execution import ExecutionResult
+from .assertions import AssertionFailure, evaluate
+
 
 @dataclass
 class TestRunResult:

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read or update the package version."""
 from __future__ import annotations
+
 import argparse
 import re
 from pathlib import Path

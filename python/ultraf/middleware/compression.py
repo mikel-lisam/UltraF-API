@@ -1,5 +1,7 @@
 import gzip
+
 from .base import BaseMiddleware
+
 
 class CompressionMiddleware(BaseMiddleware):
     def __init__(self, minimum_size: int = 500, app=None) -> None:

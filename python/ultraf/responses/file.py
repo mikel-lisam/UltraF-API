@@ -1,6 +1,6 @@
 """File responses with explicit missing-file errors."""
-from pathlib import Path
 import mimetypes
+from pathlib import Path
 
 from .response import Response
 

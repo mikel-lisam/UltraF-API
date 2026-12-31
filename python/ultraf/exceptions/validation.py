@@ -1,6 +1,7 @@
 """Validation errors with optional field locations."""
 from .base import UltraFException
 
+
 class ValidationException(UltraFException):
     status_code = 422
 

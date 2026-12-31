@@ -1,6 +1,7 @@
 """Route groups with shared prefixes and dependencies."""
 from .router import Router
 
+
 class APIRouter(Router):
     def __init__(self, prefix: str = "", tags=None, dependencies=None) -> None:
         super().__init__(prefix)

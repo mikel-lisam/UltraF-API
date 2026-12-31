@@ -1,5 +1,6 @@
 from ultraf.decorators import get, websocket
 
+
 def test_http_decorator_metadata():
     @get("/items")
     def items():

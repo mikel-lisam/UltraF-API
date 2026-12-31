@@ -1,5 +1,7 @@
 import uuid
+
 from .base import BaseMiddleware
+
 
 class RequestIDMiddleware(BaseMiddleware):
     def __init__(self, header: str = "x-request-id", app=None) -> None:

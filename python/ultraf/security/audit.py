@@ -1,6 +1,7 @@
 """In-memory audit event log."""
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 
 @dataclass
 class AuditEvent:
@@ -8,7 +9,7 @@ class AuditEvent:
     actor: str | None = None
     resource: str | None = None
     metadata: dict = field(default_factory=dict)
-    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 class AuditLog:
     def __init__(self, max_events: int = 1000) -> None:

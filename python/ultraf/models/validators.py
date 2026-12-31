@@ -1,6 +1,7 @@
 """Reusable validators for model values."""
 import re
 
+
 def not_empty(value):
     if not value:
         raise ValueError("Value must not be empty")

@@ -1,6 +1,7 @@
 """Generate client snippets for common languages."""
 import json
 
+
 def generate_python(request: dict) -> str:
     body = request.get("body")
     return (f"import requests\n\nresponse = requests.request({request.get('method', 'GET')!r}, {request.get('url', '/')!r}, "

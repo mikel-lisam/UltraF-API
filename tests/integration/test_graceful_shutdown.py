@@ -1,5 +1,7 @@
 import asyncio
+
 from ultraf import Application
+
 
 def test_shutdown_hooks():
     async def scenario():

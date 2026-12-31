@@ -1,5 +1,6 @@
 import inspect
 
+
 async def run_cleanup(value) -> None:
     if hasattr(value, "aclose"):
         await value.aclose()

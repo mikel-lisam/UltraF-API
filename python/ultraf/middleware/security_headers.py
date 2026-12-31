@@ -1,5 +1,6 @@
 from .base import BaseMiddleware
 
+
 class SecurityHeadersMiddleware(BaseMiddleware):
     async def __call__(self, request, call_next):
         response = await call_next(request)

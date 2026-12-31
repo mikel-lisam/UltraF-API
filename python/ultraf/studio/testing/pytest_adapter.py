@@ -1,6 +1,7 @@
 """Convert Studio results to pytest assertions."""
 from .runners import TestRunResult
 
+
 def assert_result(result: TestRunResult) -> None:
     assert result.passed, result.error or f"Test {result.name} failed"
 

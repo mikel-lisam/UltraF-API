@@ -5,7 +5,7 @@ import inspect
 import re
 import types
 from datetime import date, datetime
-from typing import Any, Union, get_args, get_origin, get_type_hints
+from typing import Any, Union, cast, get_args, get_origin, get_type_hints
 from uuid import UUID
 
 from ultraf.dependencies import Depends
@@ -55,11 +55,21 @@ def _annotation_schema(annotation: Any) -> dict:
     return {"type": "object"}
 
 
+def _path_param_schema(converter: str) -> dict:
+    if converter == "int":
+        return {"type": "integer"}
+    if converter == "float":
+        return {"type": "number"}
+    if converter == "uuid":
+        return {"type": "string", "format": "uuid"}
+    return {"type": "string"}
+
+
 def _model_schema(model: type, components: dict) -> dict:
     name = model.__name__
     if name not in components:
-        components[name] = {"type": "object"}
-        components[name] = getattr(model, "model_json_schema")()
+        schema: dict = cast("dict", getattr(model, "model_json_schema")())  # noqa: B009
+        components[name] = schema
     return {"$ref": f"#/components/schemas/{name}"}
 
 
@@ -115,7 +125,7 @@ class OpenAPIGenerator:
                         "name": name,
                         "in": "path",
                         "required": True,
-                        "schema": _annotation_schema(int if converter == "int" else str),
+                        "schema": _path_param_schema(converter),
                     }
                     for name, converter in route.param_converters.items()
                 ]

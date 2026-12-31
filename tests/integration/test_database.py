@@ -1,5 +1,7 @@
 import asyncio
+
 from ultraf.database import Engine
+
 
 def test_sqlite_crud():
     async def scenario():

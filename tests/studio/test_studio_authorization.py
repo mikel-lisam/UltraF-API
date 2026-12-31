@@ -1,5 +1,6 @@
-from ultraf.studio.authorization import StudioAuthorizer
 from ultraf.security import User
+from ultraf.studio.authorization import StudioAuthorizer
+
 
 def test_authorizer():
     authorizer = StudioAuthorizer()

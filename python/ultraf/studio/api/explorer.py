@@ -1,6 +1,7 @@
 """API explorer operations."""
 from ...openapi import OpenAPIGenerator
 
+
 def explore(app) -> dict:
     return OpenAPIGenerator(app).generate()
 

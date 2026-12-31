@@ -1,7 +1,9 @@
 """Studio authentication helpers."""
-from dataclasses import dataclass
 import secrets
-from ultraf.security import User, JWT
+from dataclasses import dataclass
+
+from ultraf.security import JWT, User
+
 
 @dataclass
 class StudioCredentials:

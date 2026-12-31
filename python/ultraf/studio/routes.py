@@ -1,8 +1,12 @@
 """HTTP route handlers for Studio."""
-from ultraf.responses import JSONResponse
 from ultraf.exceptions import HTTPException
-from .api import collections, environments, requests as saved_requests, tests, history
+from ultraf.responses import JSONResponse
+
+from .api import collections, environments, history, tests
+from .api import requests as saved_requests
 from .assets import get_asset
+from .execution.redaction import redact_execution_result
+
 
 async def _json(request):
     return await request.json() or {}
@@ -27,7 +31,10 @@ async def token(request):
     user = authenticator.authenticate(data.get("username", ""), data.get("password", ""))
     if user is None:
         raise HTTPException(401, "Invalid Studio credentials")
-    return JSONResponse({"access_token": authenticator.issue_token(user), "token_type": "bearer"})
+    response = {"access_token": authenticator.issue_token(user), "token_type": "bearer"}
+    if request.app.studio_config.csrf_enabled:
+        response["csrf_token"] = request.app.csrf.generate(user.id)
+    return JSONResponse(response)
 
 
 async def list_collections(request):
@@ -75,8 +82,11 @@ async def delete_saved_request(request):
 async def execute(request):
     app = request.app
     result = await app.state.studio_executor.execute(await _json(request))
-    app.state.studio_store.add_history(result.to_dict())
-    return JSONResponse(result.to_dict(), status_code=200 if result.error is None else 502)
+    # Redact sensitive values before the result is stored in history or
+    # returned to the client.
+    payload = redact_execution_result(result.to_dict())
+    app.state.studio_store.add_history(payload)
+    return JSONResponse(payload, status_code=200 if result.error is None else 502)
 
 async def list_tests(request):
     return JSONResponse(tests.list_tests(request.app.state.studio_store))
@@ -99,25 +109,30 @@ async def run_test(request):
     result = await tests.run_test(request.app.state.studio_store, request.path_params["test_id"], TestRunner(request.app.state.studio_executor))
     if result is None:
         raise HTTPException(404, "Test not found")
+    response = result.response.to_dict() if result.response else None
+    if response is not None:
+        response = redact_execution_result(response)
     return JSONResponse({"name": result.name, "passed": result.passed, "error": result.error,
-                         "response": result.response.to_dict() if result.response else None})
+                         "response": response})
 
 async def list_history(request):
-    return JSONResponse(history.list_history(request.app.state.studio_store, int(request.query_params.get("limit", 100))))
+    try:
+        limit = int(request.query_params.get("limit", 100))
+    except (TypeError, ValueError):
+        limit = 100
+    return JSONResponse(history.list_history(request.app.state.studio_store, limit))
 
 async def openapi(request):
     from ..openapi import OpenAPIGenerator
     return JSONResponse(OpenAPIGenerator(request.app.target_app).generate())
 
 async def update_collection(request):
-    from .api import collections
     collection_id = request.path_params["collection_id"]
     data = await _json(request)
     data["id"] = collection_id
     return JSONResponse(collections.update_collection(request.app.state.studio_store, collection_id, data))
 
 async def update_environment(request):
-    from .api import environments
     environment_id = request.path_params["environment_id"]
     data = await _json(request)
     data["id"] = environment_id
@@ -138,7 +153,8 @@ async def route_list(request):
     return JSONResponse(route_info(request.app.target_app))
 
 async def logs(request):
-    return JSONResponse([])
+    buffer = request.app.state.get("studio_logs")
+    return JSONResponse(buffer.list() if buffer is not None else [])
 
 async def settings(request):
     from .api.settings import get_settings

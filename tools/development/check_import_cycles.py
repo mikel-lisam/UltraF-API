@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Detect simple import cycles in the Python package."""
 from __future__ import annotations
+
 import ast
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
 PACKAGE = ROOT / "python" / "ultraf"
@@ -39,7 +40,8 @@ def main() -> int:
         for dependency in graph.get(name, set()):
             if dependency in graph and visit(dependency):
                 return True
-        visiting.remove(name); visited.add(name)
+        visiting.remove(name)
+        visited.add(name)
         return False
     cycles = [name for name in graph if visit(name)]
     if cycles:

@@ -1,6 +1,7 @@
 from ultraf import Application, HTTPException
 from ultraf.testing import TestClient
 
+
 def test_http_exception_response():
     app = Application()
     @app.get("/error")

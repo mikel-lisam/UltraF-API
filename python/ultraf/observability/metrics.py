@@ -2,6 +2,7 @@
 from collections import defaultdict
 from threading import Lock
 
+
 class Metrics:
     def __init__(self) -> None:
         self._values: defaultdict[tuple[object, ...], float] = defaultdict(float)

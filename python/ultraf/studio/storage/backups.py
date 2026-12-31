@@ -1,6 +1,9 @@
 """SQLite backup helpers."""
-from pathlib import Path
+import os
 import shutil
+import sqlite3
+from pathlib import Path
+
 
 class StudioBackups:
     def __init__(self, store) -> None:
@@ -10,7 +13,15 @@ class StudioBackups:
         destination = Path(destination)
         destination.parent.mkdir(parents=True, exist_ok=True)
         if self.store.path == ":memory:":
-            self.store.connection.backup(__import__('sqlite3').connect(destination))
+            self.store.connection.backup(sqlite3.connect(destination))
         else:
-            shutil.copy2(self.store.path, destination)
+            # Write to a temp file and rename atomically so a failed or
+            # interrupted copy never leaves a partial backup behind.
+            temp = destination.with_name(destination.name + ".tmp")
+            try:
+                shutil.copy2(self.store.path, temp)
+                os.replace(temp, destination)
+            except BaseException:
+                temp.unlink(missing_ok=True)
+                raise
         return str(destination)

@@ -1,6 +1,7 @@
 import pytest
-from ultraf.models import BaseModel, Field
 from ultraf.exceptions import ValidationException
+from ultraf.models import BaseModel, Field
+
 
 class User(BaseModel):
     name: str

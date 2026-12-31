@@ -1,5 +1,6 @@
 import pytest
-from ultraf.security import APIKeyManager, JWT, RateLimiter
+from ultraf.security import JWT, APIKeyManager, RateLimiter
+
 
 @pytest.fixture
 def api_keys():

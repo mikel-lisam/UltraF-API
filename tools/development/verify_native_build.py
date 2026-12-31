@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Verify native source layout or invoke a native build check."""
-from pathlib import Path
 import argparse
 import subprocess
+from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
 

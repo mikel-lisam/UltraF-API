@@ -1,6 +1,7 @@
 from ultraf import Application
 from ultraf.testing import TestClient
 
+
 def test_http_semantics():
     app = Application()
     @app.get("/")

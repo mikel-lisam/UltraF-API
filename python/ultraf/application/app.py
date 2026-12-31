@@ -9,6 +9,7 @@ from typing import Any
 from ultraf.dependencies.injection import invoke, maybe_await
 from ultraf.exceptions import HTTPException, UltraFException, ValidationException
 from ultraf.middleware import MiddlewareManager
+from ultraf.middleware.limits import RateLimitMiddleware, RequestLimitsMiddleware
 from ultraf.requests import Request
 from ultraf.responses import JSONResponse, Response, TextResponse
 from ultraf.routing import Router
@@ -54,6 +55,23 @@ class Application:
             self.router.add(route)
         for item in middleware or []:
             self.middleware.add(item)
+        # Enforce the documented security limits by default.  The limit
+        # middleware is added last so it runs before user-supplied middleware.
+        max_request_bytes = int(
+            kwargs.get("max_request_bytes", kwargs.get("max_body_bytes", 10 * 1024 * 1024))
+        )
+        max_header_bytes = int(kwargs.get("max_header_bytes", 64 * 1024))
+        self.config["max_request_bytes"] = max_request_bytes
+        self.config["max_header_bytes"] = max_header_bytes
+        self.middleware.add(RequestLimitsMiddleware(max_request_bytes, max_header_bytes))
+        rate_limit_requests = kwargs.get("rate_limit_requests", 0)
+        if rate_limit_requests:
+            rate_window = int(kwargs.get("rate_limit_window_seconds", 60))
+            self.middleware.add(
+                RateLimitMiddleware(int(rate_limit_requests), rate_window)
+            )
+            self.config["rate_limit_requests"] = int(rate_limit_requests)
+            self.config["rate_limit_window_seconds"] = rate_window
 
     @property
     def routes(self):
@@ -169,6 +187,10 @@ class Application:
         logger.exception(
             "Unhandled application exception request_id=%s", request_id, exc_info=exc
         )
+        if getattr(request, "_raise_server_exceptions", False):
+            # The test client asked for unhandled exceptions to propagate so
+            # tests fail loudly instead of silently receiving a 500 response.
+            raise
         if self.debug:
             import traceback
 
@@ -280,7 +302,7 @@ class Application:
                 return JSONResponse({"detail": "Not Found"}, status_code=404)
             return await self._endpoint_response(req, route)
 
-        middlewares = list(self.middleware._middlewares)
+        middlewares = list(self.middleware.middlewares)
         if route is not None:
             middlewares.extend((item, (), {}) for item in route.middleware)
         handler = MiddlewareManager.wrap_with(final_handler, middlewares)
@@ -289,6 +311,13 @@ class Application:
             if not isinstance(response, Response):
                 response = self._make_response(response, route, request)
         except Exception as exc:
+            if (
+                getattr(request, "_raise_server_exceptions", False)
+                and not isinstance(exc, UltraFException)
+            ):
+                # Only genuinely unhandled exceptions propagate; framework
+                # exceptions (HTTP 4xx/5xx, validation) still become responses.
+                raise
             response = await self._error_response(request, exc)
         response.headers.setdefault("x-request-id", request.state["request_id"])
         if request.method.upper() == "HEAD" and response.status_code not in {204, 304}:

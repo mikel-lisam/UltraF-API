@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate release metadata and optionally set a new version."""
 from __future__ import annotations
+
 import argparse
 import re
 from pathlib import Path

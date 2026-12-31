@@ -2,11 +2,30 @@
 import asyncio
 import json
 import time
-from urllib.request import Request as URLRequest, urlopen
 from urllib.error import HTTPError
+from urllib.parse import urljoin
+from urllib.request import HTTPRedirectHandler, build_opener
+from urllib.request import Request as URLRequest
+
 from .base import BaseExecutor
-from .result import ExecutionResult
 from .policy import ExecutionPolicy
+from .result import ExecutionResult
+
+
+class _RevalidatingRedirectHandler(HTTPRedirectHandler):
+    """Follow redirects only when the destination is still allowlisted."""
+
+    def __init__(self, policy) -> None:
+        self.policy = policy
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        absolute = urljoin(req.full_url, newurl)
+        if not self.policy.allowlist().allows(absolute):
+            # Refusing the hop raises HTTPError, which the caller turns into
+            # an execution error instead of following the redirect.
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, absolute)
+
 
 class BrowserExecutor(BaseExecutor):
     def __init__(self, policy: ExecutionPolicy | None = None) -> None:
@@ -24,18 +43,23 @@ class BrowserExecutor(BaseExecutor):
                 body = json.dumps(body).encode()
             elif isinstance(body, str):
                 body = body.encode()
-            req = URLRequest(request["url"], data=body, headers=request.get("headers") or {}, method=request.get("method", "GET"))
+            req = URLRequest(request["url"], data=body, headers=request.get("headers") or {},
+                             method=request.get("method", "GET"))
+            opener = build_opener(_RevalidatingRedirectHandler(policy))
+
             def fetch():
                 try:
-                    with urlopen(req, timeout=policy.timeout_seconds) as response:
+                    with opener.open(req, timeout=policy.timeout_seconds) as response:
                         return response.status, dict(response.headers), response.read(policy.max_response_bytes + 1)
                 except HTTPError as exc:
                     return exc.code, dict(exc.headers), exc.read(policy.max_response_bytes + 1)
+
             status, headers, content = await asyncio.to_thread(fetch)
             if len(content) > policy.max_response_bytes:
                 raise ValueError("Response exceeds execution limit")
             return ExecutionResult(status, headers, content, (time.perf_counter() - started) * 1000)
         except Exception as exc:
             return ExecutionResult(error=str(exc), elapsed_ms=(time.perf_counter() - started) * 1000)
+
 
 BrowserExecution = BrowserExecutor
