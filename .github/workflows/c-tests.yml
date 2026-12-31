@@ -8,7 +8,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: cmake -S native/c/ultraf-sys -B native/c/ultraf-sys/build -DCMAKE_BUILD_TYPE=Debug
       - run: cmake --build native/c/ultraf-sys/build
       - run: ctest --test-dir native/c/ultraf-sys/build --output-on-failure
