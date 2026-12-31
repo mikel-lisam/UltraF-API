@@ -128,5 +128,5 @@ Place new tests in the appropriate `tests/` subdirectory.
 ---
 
 <p align="center">
-  <em>By contributing, you agree that your contributions are licensed under the project's [MIT License](LICENSE).</em>
+  <em>By contributing, you agree that your contributions are licensed under the project's [Apache License 2.0](LICENSE).</em>
 </p>
