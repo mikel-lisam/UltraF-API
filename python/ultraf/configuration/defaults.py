@@ -10,4 +10,7 @@ DEFAULTS = {
     "secret_key": "development-only-change-me",
     "allowed_origins": [],
     "trusted_hosts": [],
+    "environment": "development",
+    "secure_cookies": True,
+    "csrf_enabled": True,
 }

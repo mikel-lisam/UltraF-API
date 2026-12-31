@@ -1,9 +1,29 @@
-FROM python:3.12-slim
+# syntax=docker/dockerfile:1
+FROM rust:1.82-slim AS rust-toolchain
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
+FROM python:3.12-slim AS development
+COPY --from=rust-toolchain /usr/local/cargo /usr/local/cargo
+COPY --from=rust-toolchain /usr/local/rustup /usr/local/rustup
+ENV CARGO_HOME=/usr/local/cargo \
+    RUSTUP_HOME=/usr/local/rustup \
+    PATH=/usr/local/cargo/bin:$PATH \
+    PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY . .
+COPY pyproject.toml README.md LICENSE MANIFEST.in Cargo.toml Cargo.lock ./
+COPY python ./python
+COPY native ./native
 RUN pip install --no-cache-dir -e '.[dev]'
+COPY . .
+RUN groupadd --gid 10001 ultraf \
+    && useradd --uid 10001 --gid 10001 --no-create-home ultraf \
+    && mkdir -p /data \
+    && chown -R 10001:10001 /app /data
+
 EXPOSE 8000 5173
-CMD ["ultraf", "dev", "--reload"]
+USER 10001:10001
+STOPSIGNAL SIGTERM
+CMD ["ultraf", "dev", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

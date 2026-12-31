@@ -9,3 +9,5 @@ data:
   ULTRAF_PORT: "8000"
   ULTRAF_WORKERS: "2"
   ULTRAF_LOG_LEVEL: INFO
+  # Override through ultraf-secrets when using an external database.
+  ULTRAF_DATABASE_URL: sqlite:////data/ultraf.db

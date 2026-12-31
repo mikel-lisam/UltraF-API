@@ -666,6 +666,9 @@ wheels = [
 name = "ultraf-api"
 version = "0.1.0"
 source = { editable = "." }
+dependencies = [
+    { name = "uvicorn" },
+]
 
 [package.optional-dependencies]
 dev = [
@@ -677,7 +680,6 @@ dev = [
 ]
 studio = [
     { name = "fastapi" },
-    { name = "uvicorn" },
 ]
 test = [
     { name = "pytest" },
@@ -694,7 +696,7 @@ requires-dist = [
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.23" },
     { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.5" },
-    { name = "uvicorn", marker = "extra == 'studio'", specifier = ">=0.29" },
+    { name = "uvicorn", specifier = ">=0.29" },
 ]
 provides-extras = ["dev", "studio", "test"]
 

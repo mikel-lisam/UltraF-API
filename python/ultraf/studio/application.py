@@ -34,9 +34,9 @@ class StudioApplication(Application):
     async def _security_middleware(self, request, call_next):
         public_endpoints = {routes.studio_index, routes.studio_asset, routes.health, routes.token}
         route = request.route
-        if self.studio_config.authentication_required and (
-            route is None or route.endpoint not in public_endpoints
-        ):
+        public_path = request.path in {"/health", "/health/live", "/health/ready"}
+        public_route = route is not None and route.endpoint in public_endpoints
+        if self.studio_config.authentication_required and not (public_path or public_route):
             token = (request.headers.get("authorization") or "").removeprefix("Bearer ")
             payload = self.authenticator.verify_token(token) if self.authenticator and token else None
             if payload is None:

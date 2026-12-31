@@ -226,6 +226,36 @@ class Application:
         except Exception as exc:
             return await self._error_response(request, exc)
 
+    async def _health_response(self, request: Request) -> Response:
+        """Return deployment health responses without occupying user routes."""
+        method = request.method.upper()
+        if method == "OPTIONS":
+            return Response(status_code=204, headers={"allow": "GET, HEAD, OPTIONS"})
+        if method not in {"GET", "HEAD"}:
+            return JSONResponse(
+                {"detail": "Method Not Allowed"},
+                status_code=405,
+                headers={"allow": "GET, HEAD, OPTIONS"},
+            )
+        if request.path == "/health/live":
+            return JSONResponse({"status": "alive"})
+        if not self._started:
+            return JSONResponse(
+                {"status": "not_ready" if request.path == "/health/ready" else "degraded"},
+                status_code=503,
+            )
+        from ultraf.observability.health import health
+
+        registry = self.state.get("health_registry") or health
+        result = await registry.run()
+        result["service"] = self.name
+        if request.path == "/health/ready":
+            result["status"] = "ready" if result["status"] == "ok" else "not_ready"
+            status_code = 200 if result["status"] == "ready" else 503
+        else:
+            status_code = 200 if result["status"] == "ok" else 503
+        return JSONResponse(result, status_code=status_code)
+
     async def handle(self, request: Request) -> Response:
         request.app = self
         request.state.setdefault("request_id", request.headers.get("x-request-id") or str(uuid.uuid4()))
@@ -237,6 +267,8 @@ class Application:
         async def final_handler(req: Request) -> Response:
             if route is None:
                 allowed = (params or {}).get("allowed_methods", [])
+                if req.path in {"/health", "/health/live", "/health/ready"} and not allowed:
+                    return await self._health_response(req)
                 if req.method.upper() == "OPTIONS" and allowed:
                     return Response(status_code=204, headers={"allow": ", ".join(allowed)})
                 if allowed:
@@ -286,31 +318,12 @@ class Application:
             return
         if scope["type"] != "http":
             return
-        response: Response
-        body = b""
-        maximum_body = int(self.config.get("max_body_bytes", 10 * 1024 * 1024))
-        while True:
-            message = await receive()
-            body += message.get("body", b"")
-            if len(body) > maximum_body:
-                response = JSONResponse({"detail": "Request body too large"}, status_code=413)
-                response.headers["x-request-id"] = str(uuid.uuid4())
-                await response(scope, receive, send)
-                return
-            if not message.get("more_body", False):
-                break
-        headers = [(key.decode().lower(), value.decode()) for key, value in scope.get("headers", [])]
-        query = scope.get("query_string", b"").decode()
-        request = Request(
-            scope["method"],
-            scope.get("path", "/") + (("?" + query) if query else ""),
-            headers=headers,
-            body=body,
-            client=scope.get("client"),
-        )
-        request.scope = scope
-        response = await self.handle(request)
-        await response(scope, receive, send)
+        # Keep direct ASGI use and ASGIAdapter on the same HTTP path.  This
+        # preserves repeated headers, client metadata, disconnects, and the
+        # configured request-body limit in both entry points.
+        from ultraf.interfaces.asgi.adapter import handle_http
+
+        await handle_http(self, scope, receive, send)
 
 
 UltraF = Application

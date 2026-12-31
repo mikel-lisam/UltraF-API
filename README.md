@@ -29,7 +29,7 @@ python -m venv .venv
 # Rust is required for Maturin package builds; Node 22 is required for Studio assets.
 pip install -e '.[dev]'
 python tools/build_studio.py
-ultraf dev examples/hello-world/main.py
+ultraf dev examples/hello-world/main.py:app --reload
 ```
 
 ```python
@@ -41,6 +41,8 @@ app = Application()
 def hello():
     return {"message": "Hello from UltraF"}
 ```
+
+For a production server, run `ultraf run examples/hello-world/main.py:app --host 0.0.0.0 --port 8000` (or use `--workers N` with an importable `module:app`). The built-in `/health/live` and `/health/ready` endpoints are available without defining custom routes; register checks with `app.state.health_registry` for dependency-aware readiness.
 
 Run the Python suite with `pytest`, the Rust workspace with `cargo test --workspace`, the Go worker with `go test ./...` from `services/ultraf-worker`, and Studio with `npm ci && npm run dev` from `studio-ui`. Native compilation and platform wheel checks require their respective toolchains; source-only Python use can set `PYTHONPATH=python` without compiling Rust.
 

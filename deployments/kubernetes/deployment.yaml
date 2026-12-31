@@ -25,6 +25,9 @@ spec:
                 name: ultraf-config
             - secretRef:
                 name: ultraf-secrets
+          volumeMounts:
+            - name: data
+              mountPath: /data
           resources:
             requests:
               cpu: 100m
@@ -52,3 +55,6 @@ spec:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
+      volumes:
+        - name: data
+          emptyDir: {}
