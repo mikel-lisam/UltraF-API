@@ -26,7 +26,9 @@ Founded by **Edusei Mikel Lisamba** under **NURIØN DEV LABS**.
 ```bash
 python -m venv .venv
 . .venv/bin/activate
-pip install -e .
+# Rust is required for Maturin package builds; Node 22 is required for Studio assets.
+pip install -e '.[dev]'
+python tools/build_studio.py
 ultraf dev examples/hello-world/main.py
 ```
 
@@ -40,6 +42,6 @@ def hello():
     return {"message": "Hello from UltraF"}
 ```
 
-Run the test suite with `pytest`, the Rust workspace with `cargo test --workspace`, the Go worker with `go test ./...` from `services/ultraf-worker`, and Studio with `npm install && npm run dev` from `studio-ui`.
+Run the Python suite with `pytest`, the Rust workspace with `cargo test --workspace`, the Go worker with `go test ./...` from `services/ultraf-worker`, and Studio with `npm ci && npm run dev` from `studio-ui`. Native compilation and platform wheel checks require their respective toolchains; source-only Python use can set `PYTHONPATH=python` without compiling Rust.
 
 See [the documentation](docs/index.md) for configuration, deployment, security, and Studio guides.

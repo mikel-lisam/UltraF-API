@@ -49,6 +49,20 @@ def test_typed_path_model_validation_and_automatic_post_status():
     assert invalid.json()["detail"]
 
 
+def test_json_collection_body_is_injected_without_a_special_parameter_name():
+    app = UltraF()
+
+    @app.post("/items")
+    async def create_items(items: list[StudentCreate]):
+        return {"count": len(items), "names": [item.name for item in items]}
+
+    response = TestClient(app).post(
+        "/items", json=[{"name": "Mikel", "age": 21, "email": "m@example.com"}]
+    )
+    assert response.status_code == 201
+    assert response.json() == {"count": 1, "names": ["Mikel"]}
+
+
 def test_explicit_status_and_response_data_take_precedence():
     app = UltraF()
 
@@ -127,6 +141,22 @@ def test_middleware_decorator_and_http_exception_namespace():
     assert response.headers["x-marker"] == "present"
 
 
+def test_repeated_query_values_are_available_to_typed_list_parameters():
+    from ultraf.requests import QueryParams
+
+    query = QueryParams("tag=one&tag=two&empty=")
+    assert query["tag"] == "two"
+    assert query.get_list("tag") == ["one", "two"]
+    assert query.get_list("empty") == [""]
+    app = UltraF()
+
+    @app.get("/tags")
+    async def tags(tag: list[str]):
+        return {"tags": tag}
+
+    assert TestClient(app).get("/tags?tag=one&tag=two").json() == {"tags": ["one", "two"]}
+
+
 def test_missing_typed_input_is_a_validation_error_not_a_request_fallback():
     app = UltraF()
 
@@ -149,6 +179,27 @@ def test_response_headers_are_case_insensitive_and_keep_repeated_values():
     assert response.headers["x-request-id"] == "abc"
     response.headers["X-Request-ID"] = "def"
     assert response.headers["x-request-id"] == "def"
+
+
+def test_router_dependencies_execute_before_the_endpoint():
+    from ultraf.routing import APIRouter
+
+    calls = []
+
+    def authorize():
+        calls.append("dependency")
+
+    router = APIRouter(dependencies=[Depends(authorize)])
+
+    @router.get("/items")
+    async def items():
+        calls.append("endpoint")
+        return []
+
+    app = UltraF()
+    app.include_router(router, prefix="/api")
+    assert TestClient(app).get("/api/items").status_code == 200
+    assert calls == ["dependency", "endpoint"]
 
 
 def test_route_metadata_is_available_to_studio():

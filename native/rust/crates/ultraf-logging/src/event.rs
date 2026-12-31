@@ -8,5 +8,11 @@ pub struct Event {
 }
 
 impl Event {
-    pub fn info(message: impl Into<String>) -> Self { Self { level: "INFO".into(), message: message.into(), fields: HashMap::new() } }
+    pub fn info(message: impl Into<String>) -> Self {
+        Self {
+            level: "INFO".into(),
+            message: message.into(),
+            fields: HashMap::new(),
+        }
+    }
 }

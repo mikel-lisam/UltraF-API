@@ -7,5 +7,10 @@ pub struct ExecutionContext {
 }
 
 impl ExecutionContext {
-    pub fn new(request_id: impl Into<String>) -> Self { Self { request_id: Some(request_id.into()), ..Self::default() } }
+    pub fn new(request_id: impl Into<String>) -> Self {
+        Self {
+            request_id: Some(request_id.into()),
+            ..Self::default()
+        }
+    }
 }

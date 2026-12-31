@@ -219,16 +219,10 @@ def _coerce(value: Any, annotation: Any, constraints: dict[str, Any], location: 
 
 
 def _dump_value(value: Any) -> Any:
-    if hasattr(value, "model_dump") and callable(value.model_dump):
-        return value.model_dump()
-    if isinstance(value, dict):
-        return {key: _dump_value(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple, set, frozenset)):
-        return [_dump_value(item) for item in value]
-    try:
-        return to_jsonable(value)
-    except TypeError:
-        return value
+    # Delegate recursively so nested models, dates, UUIDs, bytes, and containers
+    # all follow the same JSON-compatible contract.  Unsupported objects must
+    # raise rather than leaking into a response as an unserializable value.
+    return to_jsonable(value)
 
 
 def _schema_type(annotation: Any) -> str:

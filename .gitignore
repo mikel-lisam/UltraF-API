@@ -23,6 +23,7 @@ node_modules/
 studio-ui/dist/
 studio-ui/playwright-report/
 studio-ui/test-results/
+python/ultraf/studio/assets/ui/
 *.tsbuildinfo
 
 # Environment and local files

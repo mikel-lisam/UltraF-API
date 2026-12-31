@@ -7,7 +7,7 @@ def test_studio_index_logo_and_manifest_are_served(studio_app):
     index = client.get("/studio")
     assert index.status_code == 200
     assert index.headers["content-type"].startswith("text/html")
-    assert b"ultra-f-api.png" in index.body
+    assert b"UltraF Studio" in index.body
     logo = client.get("/studio/ultra-f-api.png")
     assert logo.status_code == 200
     assert logo.headers["content-type"] == "image/png"

@@ -14,6 +14,9 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: studio-ui/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - working-directory: studio-ui
         run: npm ci
       - working-directory: studio-ui
@@ -21,4 +24,8 @@ jobs:
       - working-directory: studio-ui
         run: npm test -- --run
       - working-directory: studio-ui
-        run: npm run build
+        run: npx playwright install --with-deps chromium
+      - working-directory: studio-ui
+        run: npm run test:e2e
+      - working-directory: studio-ui
+        run: python ../tools/build_studio.py --skip-install

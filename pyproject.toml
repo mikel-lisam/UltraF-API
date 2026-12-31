@@ -32,6 +32,7 @@ ultraf = "ultraf.cli.main:main"
 manifest-path = "native/rust/crates/ultraf-python/Cargo.toml"
 module-name = "ultraf._native"
 python-source = "python"
+features = ["pyo3/extension-module"]
 include = [
   { path = "ultraf/studio/assets/**/*", format = ["sdist", "wheel"] },
   { path = "ultraf/py.typed", format = ["sdist", "wheel"] },

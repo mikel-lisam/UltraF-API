@@ -18,7 +18,10 @@ class QueryParams(dict):
             pairs = list(value or [])
         super().__init__()
         for key, item in pairs:
-            self[key] = item
+            key = str(key)
+            values = item if isinstance(item, (list, tuple)) else [item]
+            self._lists.setdefault(key, []).extend(values)
+            super().__setitem__(key, self._lists[key][-1] if self._lists[key] else "")
 
     def __setitem__(self, key, value) -> None:
         key = str(key)

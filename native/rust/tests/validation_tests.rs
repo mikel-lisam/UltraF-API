@@ -7,5 +7,7 @@ fn validator_checks_required_fields() {
     schema.field("name", "string");
     let validator = Validator::new(schema);
     assert!(validator.validate(&HashMap::new()).is_err());
-    assert!(validator.validate(&HashMap::from([("name".into(), "Ada".into())])).is_ok());
+    assert!(validator
+        .validate(&HashMap::from([("name".into(), "Ada".into())]))
+        .is_ok());
 }

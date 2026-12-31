@@ -32,7 +32,10 @@ def version() -> str:
 def request_handle(request: dict) -> dict:
     if _implementation is not None:
         return _implementation.request_handle(request)
-    return dict(request)
+    result = dict(request)
+    if "path" in result:
+        result["path"] = normalize_path(str(result["path"]))
+    return result
 
 
 def normalize_path(path: str) -> str:
@@ -53,10 +56,10 @@ def _python_match(pattern: str, path: str) -> dict[str, str] | None:
             name, _, converter = parameter.partition(":")
             if not name:
                 raise ValueError("route parameter name cannot be empty")
-            if converter == "int" and not re.fullmatch(r"-?\d+", actual):
+            if converter == "int" and not re.fullmatch(r"-?[0-9]+", actual):
                 return None
             if converter == "float" and not re.fullmatch(
-                r"-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", actual
+                r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", actual
             ):
                 return None
             values[name] = actual

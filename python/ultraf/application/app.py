@@ -221,7 +221,7 @@ class Application:
 
     async def _endpoint_response(self, request: Request, route) -> Response:
         try:
-            result = await invoke(route.endpoint, request)
+            result = await invoke(route.endpoint, request, dependencies=route.dependencies)
             return self._make_response(result, route, request)
         except Exception as exc:
             return await self._error_response(request, exc)
@@ -294,6 +294,7 @@ class Application:
             body += message.get("body", b"")
             if len(body) > maximum_body:
                 response = JSONResponse({"detail": "Request body too large"}, status_code=413)
+                response.headers["x-request-id"] = str(uuid.uuid4())
                 await response(scope, receive, send)
                 return
             if not message.get("more_body", False):

@@ -104,7 +104,16 @@ async def _resolve_parameter(
         return _convert(request.cookies[name], annotation, name)
     if name in request.headers and name not in {"body", "data", "payload"}:
         return _convert(request.headers[name], annotation, name)
-    if annotation is not inspect.Parameter.empty and _model_class(annotation) is not None:
+    body_collection = get_origin(annotation) in (list, tuple, set, frozenset, dict) or annotation in {
+        list,
+        tuple,
+        set,
+        frozenset,
+        dict,
+    }
+    if annotation is not inspect.Parameter.empty and (
+        _model_class(annotation) is not None or body_collection
+    ):
         return await _body_value(request, annotation, name)
     if annotation is bytes and name in {"body", "data", "payload"}:
         return await request.body()
@@ -160,13 +169,24 @@ async def resolve_dependency(
         active.discard(key)
 
 
-async def invoke(endpoint, request: Request, cache: dict | None = None):
+async def invoke(endpoint, request: Request, cache: dict | None = None, dependencies=None):
     cache = cache if cache is not None else {}
+    active: set = set()
+    for declaration in dependencies or []:
+        if isinstance(declaration, Depends):
+            await resolve_dependency(
+                declaration.dependency,
+                request,
+                cache,
+                active,
+                use_cache=declaration.use_cache,
+            )
+        else:
+            await resolve_dependency(declaration, request, cache, active)
     signature = inspect.signature(endpoint)
     parameters = [parameter for parameter in signature.parameters.values()
                   if parameter.kind not in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)]
     kwargs = {}
-    active: set = set()
     try:
         for parameter in parameters:
             kwargs[parameter.name] = await _resolve_parameter(

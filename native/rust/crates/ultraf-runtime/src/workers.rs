@@ -1,4 +1,7 @@
-use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
+use std::sync::{
+    atomic::{AtomicUsize, Ordering},
+    Arc,
+};
 
 #[derive(Clone)]
 pub struct Workers {
@@ -6,7 +9,15 @@ pub struct Workers {
 }
 
 impl Workers {
-    pub fn new(count: usize) -> Self { Self { count: Arc::new(AtomicUsize::new(count)) } }
-    pub fn len(&self) -> usize { self.count.load(Ordering::Relaxed) }
-    pub fn is_empty(&self) -> bool { self.len() == 0 }
+    pub fn new(count: usize) -> Self {
+        Self {
+            count: Arc::new(AtomicUsize::new(count)),
+        }
+    }
+    pub fn len(&self) -> usize {
+        self.count.load(Ordering::Relaxed)
+    }
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
 }

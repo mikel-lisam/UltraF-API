@@ -1,5 +1,5 @@
 PYTHON ?= python3
-.PHONY: install dev test lint format native rust-tests go-tests studio build
+.PHONY: install dev test lint format native rust-tests go-tests studio studio-build build
 
 install:
 	$(PYTHON) -m pip install -e '.[dev]'
@@ -27,7 +27,10 @@ go-tests:
 	cd services/ultraf-worker && go test ./...
 
 studio:
-	cd studio-ui && npm install && npm run dev
+	cd studio-ui && npm ci && npm run dev
+
+studio-build:
+	$(PYTHON) tools/build_studio.py
 
 build:
 	$(PYTHON) build/build_wheels.py

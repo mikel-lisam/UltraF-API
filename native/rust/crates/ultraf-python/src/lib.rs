@@ -5,7 +5,7 @@
 //! native path primitives and runtime metadata.
 
 use pyo3::prelude::*;
-use pyo3::types::{PyDict, PyModule};
+use pyo3::types::{PyAnyMethods, PyDict, PyDictMethods, PyModule};
 
 fn normalize(path: &str) -> String {
     let mut result = String::from("/");
@@ -16,6 +16,44 @@ fn normalize(path: &str) -> String {
         result.push_str(segment);
     }
     result
+}
+
+fn is_ascii_digits(value: &str) -> bool {
+    !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+fn is_valid_int(value: &str) -> bool {
+    is_ascii_digits(value.strip_prefix('-').unwrap_or(value))
+}
+
+fn is_valid_float(value: &str) -> bool {
+    let value = value.strip_prefix('-').unwrap_or(value);
+    let exponent_at = value.find(['e', 'E']);
+    let (mantissa, exponent) = match exponent_at {
+        Some(index) => (&value[..index], Some(&value[index + 1..])),
+        None => (value, None),
+    };
+    if let Some(exponent) = exponent {
+        let exponent = exponent
+            .strip_prefix('+')
+            .or_else(|| exponent.strip_prefix('-'))
+            .unwrap_or(exponent);
+        if !is_ascii_digits(exponent) {
+            return false;
+        }
+    }
+    if let Some((whole, fraction)) = mantissa.split_once('.') {
+        if fraction.contains('.') {
+            return false;
+        }
+        if whole.is_empty() {
+            is_ascii_digits(fraction)
+        } else {
+            is_ascii_digits(whole) && (fraction.is_empty() || is_ascii_digits(fraction))
+        }
+    } else {
+        is_ascii_digits(mantissa)
+    }
 }
 
 #[pyfunction]
@@ -30,9 +68,14 @@ fn version() -> &'static str {
 
 #[pyfunction]
 fn request_handle<'py>(request: &Bound<'py, PyDict>) -> PyResult<Bound<'py, PyDict>> {
-    // Keep the bridge contract explicit: request execution stays in Python,
-    // while the native module provides a stable handoff for future primitives.
-    Ok(request.clone())
+    // Keep request execution in Python while performing the path boundary
+    // transformation natively.
+    let result = request.copy()?;
+    if let Some(path) = result.get_item("path")? {
+        let path = path.str()?.extract::<String>()?;
+        result.set_item("path", normalize(&path))?;
+    }
+    Ok(result)
 }
 
 #[pyfunction]
@@ -62,10 +105,10 @@ fn match_parts<'py>(
                     "route parameter name cannot be empty",
                 ));
             }
-            if converter == "int" && actual.parse::<i64>().is_err() {
+            if converter == "int" && !is_valid_int(actual) {
                 return Ok(None);
             }
-            if converter == "float" && actual.parse::<f64>().is_err() {
+            if converter == "float" && !is_valid_float(actual) {
                 return Ok(None);
             }
             values.set_item(name, *actual)?;
@@ -86,7 +129,7 @@ fn match_route<'py>(
 }
 
 #[pyfunction]
-fn runtime_info<'py>(py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+fn runtime_info(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     let values = PyDict::new(py);
     values.set_item("implementation", "rust")?;
     values.set_item("version", env!("CARGO_PKG_VERSION"))?;
@@ -102,4 +145,31 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(match_route, module)?)?;
     module.add_function(wrap_pyfunction!(runtime_info, module)?)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{is_valid_float, is_valid_int, normalize};
+
+    #[test]
+    fn path_normalization_matches_the_python_boundary() {
+        assert_eq!(normalize("//users///42"), "/users/42");
+        assert_eq!(normalize(""), "/");
+    }
+
+    #[test]
+    fn numeric_routes_use_the_same_ascii_grammar_as_python() {
+        for value in ["42", "-42"] {
+            assert!(is_valid_int(value));
+        }
+        for value in ["+42", "１", "", "-"] {
+            assert!(!is_valid_int(value));
+        }
+        for value in ["1.0", ".5", "1.", "1e3", "1e+3", "-1.2E-3"] {
+            assert!(is_valid_float(value), "{value}");
+        }
+        for value in ["+42", "１", "NaN", "inf", "-inf", "1e", "."] {
+            assert!(!is_valid_float(value), "{value}");
+        }
+    }
 }

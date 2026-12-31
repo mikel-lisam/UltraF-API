@@ -39,6 +39,7 @@ def to_jsonable(value: Any) -> Any:
 
 def json_dumps(value: Any, **kwargs: Any) -> str:
     """Serialize *value* with UltraF's common JSON conversion rules."""
+    kwargs.setdefault("allow_nan", False)
     return json.dumps(to_jsonable(value), **kwargs)
 
 

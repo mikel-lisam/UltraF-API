@@ -5,12 +5,23 @@ pub struct Validator {
 }
 
 impl Validator {
-    pub fn new(schema: Schema) -> Self { Self { schema } }
-    pub fn validate(&self, values: &std::collections::HashMap<String, String>) -> Result<(), Vec<ValidationError>> {
+    pub fn new(schema: Schema) -> Self {
+        Self { schema }
+    }
+    pub fn validate(
+        &self,
+        values: &std::collections::HashMap<String, String>,
+    ) -> Result<(), Vec<ValidationError>> {
         let mut errors = Vec::new();
         for field in self.schema.fields.keys() {
-            if !values.contains_key(field) { errors.push(ValidationError::new(field.clone(), "required")); }
+            if !values.contains_key(field) {
+                errors.push(ValidationError::new(field.clone(), "required"));
+            }
         }
-        if errors.is_empty() { Ok(()) } else { Err(errors) }
+        if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(errors)
+        }
     }
 }

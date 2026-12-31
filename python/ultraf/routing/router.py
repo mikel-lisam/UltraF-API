@@ -67,6 +67,7 @@ class Router:
         return self.route(path, methods=methods or ["HEAD"], **kwargs)
 
     def include_router(self, router: Router, prefix: str = "") -> None:
+        normalized_prefix = f"/{prefix.strip('/')}" if prefix.strip("/") else ""
         inherited_tags = list(getattr(router, "tags", []) or [])
         inherited_dependencies = list(getattr(router, "dependencies", []) or [])
         for route in router.routes:
@@ -74,7 +75,7 @@ class Router:
             metadata["tags"] = inherited_tags + route.tags
             metadata["dependencies"] = inherited_dependencies + route.dependencies
             self.add_route(
-                prefix + route.path,
+                normalized_prefix + route.path,
                 route.endpoint,
                 methods=route.methods,
                 name=route.name,

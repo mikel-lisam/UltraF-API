@@ -17,14 +17,16 @@ impl JsonValue {
             Self::String(value) => format!("\"{}\"", Self::escape(value)),
             Self::Array(values) => format!(
                 "[{}]",
-                values.iter().map(Self::encode).collect::<Vec<_>>().join(",")
+                values
+                    .iter()
+                    .map(Self::encode)
+                    .collect::<Vec<_>>()
+                    .join(",")
             ),
             Self::Object(values) => {
                 let entries = values
                     .iter()
-                    .map(|(key, value)| {
-                        format!("\"{}\":{}", Self::escape(key), value.encode())
-                    })
+                    .map(|(key, value)| format!("\"{}\":{}", Self::escape(key), value.encode()))
                     .collect::<Vec<_>>()
                     .join(",");
                 format!("{{{}}}", entries)
