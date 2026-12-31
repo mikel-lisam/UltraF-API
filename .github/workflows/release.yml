@@ -65,9 +65,11 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     # Required for PyPI Trusted Publishing (OIDC): lets GitHub issue a
-    # short-lived OIDC token to the publish step. Scoped to this job only.
+    # short-lived OIDC token to the publish step. contents: write is
+    # needed by softprops/action-gh-release to create the GitHub Release.
     permissions:
       id-token: write
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
