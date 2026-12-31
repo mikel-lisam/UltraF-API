@@ -1,0 +1,25 @@
+name: Documentation
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          files = list(Path('docs').rglob('*.md'))
+          assert files, 'No documentation found'
+          for path in files:
+              text = path.read_text(encoding='utf-8')
+              assert text.strip(), f'{path} is empty'
+              assert text.startswith('#'), f'{path} needs a title'
+          print(f'Validated {len(files)} documentation pages')
+          PY

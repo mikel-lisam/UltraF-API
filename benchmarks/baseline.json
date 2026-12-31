@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "description": "Example baseline values; replace with measurements from a controlled environment.",
+  "scenarios": {
+    "plain_text": {"mean_ms": 0.05},
+    "json_response": {"mean_ms": 0.08},
+    "routing": {"mean_ms": 0.06},
+    "validation": {"mean_ms": 0.1},
+    "serialization": {"mean_ms": 0.05},
+    "dependency_injection": {"mean_ms": 0.1},
+    "middleware": {"mean_ms": 0.12},
+    "database": {"mean_ms": 0.5},
+    "concurrency": {"mean_ms": 1.0},
+    "websockets": {"mean_ms": 0.05},
+    "streaming": {"mean_ms": 0.1},
+    "startup": {"mean_ms": 0.2},
+    "memory": {"mean_ms": 0.1}
+  }
+}

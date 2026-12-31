@@ -1,0 +1,16 @@
+[deployment]
+image = "ultraf-api:latest"
+port = 8000
+workers = 2
+health_path = "/health"
+readiness_path = "/health/ready"
+liveness_path = "/health/live"
+
+[deployment.resources]
+cpu = "500m"
+memory = "512Mi"
+
+[deployment.autoscaling]
+min_replicas = 2
+max_replicas = 10
+target_cpu_utilization = 70

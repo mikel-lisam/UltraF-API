@@ -1,0 +1,9 @@
+"""Pytest fixture helpers (import pytest only when used)."""
+def app_fixture(app):
+    import pytest
+    return pytest.fixture(lambda: app)
+
+def client_fixture(app):
+    from .client import Client
+    import pytest
+    return pytest.fixture(lambda: Client(app))

@@ -1,0 +1,80 @@
+[workspace]
+members = [
+  "native/rust/crates/ultraf-core",
+  "native/rust/crates/ultraf-http",
+  "native/rust/crates/ultraf-runtime",
+  "native/rust/crates/ultraf-routing",
+  "native/rust/crates/ultraf-validation",
+  "native/rust/crates/ultraf-serialization",
+  "native/rust/crates/ultraf-logging",
+  "native/rust/crates/ultraf-security",
+  "native/rust/crates/ultraf-observability",
+  "native/rust/crates/ultraf-database",
+  "native/rust/crates/ultraf-studio-bridge",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["UltraF contributors"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"
+
+[package]
+name = "ultraf-native-tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dev-dependencies]
+ultraf-core = { path = "native/rust/crates/ultraf-core" }
+ultraf-database = { path = "native/rust/crates/ultraf-database" }
+ultraf-http = { path = "native/rust/crates/ultraf-http" }
+ultraf-logging = { path = "native/rust/crates/ultraf-logging" }
+ultraf-observability = { path = "native/rust/crates/ultraf-observability" }
+ultraf-routing = { path = "native/rust/crates/ultraf-routing" }
+ultraf-runtime = { path = "native/rust/crates/ultraf-runtime" }
+ultraf-security = { path = "native/rust/crates/ultraf-security" }
+ultraf-serialization = { path = "native/rust/crates/ultraf-serialization" }
+ultraf-studio-bridge = { path = "native/rust/crates/ultraf-studio-bridge" }
+ultraf-validation = { path = "native/rust/crates/ultraf-validation" }
+
+[[test]]
+name = "http_tests"
+path = "native/rust/tests/http_tests.rs"
+
+[[test]]
+name = "logging_tests"
+path = "native/rust/tests/logging_tests.rs"
+
+[[test]]
+name = "routing_tests"
+path = "native/rust/tests/routing_tests.rs"
+
+[[test]]
+name = "runtime_tests"
+path = "native/rust/tests/runtime_tests.rs"
+
+[[test]]
+name = "security_tests"
+path = "native/rust/tests/security_tests.rs"
+
+[[test]]
+name = "serialization_tests"
+path = "native/rust/tests/serialization_tests.rs"
+
+[[test]]
+name = "shutdown_tests"
+path = "native/rust/tests/shutdown_tests.rs"
+
+[[test]]
+name = "validation_tests"
+path = "native/rust/tests/validation_tests.rs"

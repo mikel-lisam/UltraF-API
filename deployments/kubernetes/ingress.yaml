@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ultraf-api
+  namespace: ultraf
+  annotations:
+    nginx.ingress.kubernetes.io/limit-rps: "100"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: api.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ultraf-api
+                port:
+                  number: 80
+  tls:
+    - hosts: [api.example.com]
+      secretName: ultraf-tls

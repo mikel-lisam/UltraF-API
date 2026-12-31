@@ -1,0 +1,8 @@
+import type { RequestDefinition } from '../../types/request';
+
+type Authentication = NonNullable<RequestDefinition['authentication']>;
+export function AuthEditor({ value, onChange }: { value: Authentication | undefined; onChange: (value: Authentication | undefined) => void }) {
+  const authentication = value ?? { type: 'none' as const };
+  const update = (next: Authentication) => onChange(next.type === 'none' ? undefined : next);
+  return <fieldset><legend>Authentication</legend><select aria-label="Authentication type" value={authentication.type} onChange={(event) => update({ type: event.target.value as Authentication['type'] })}><option value="none">None</option><option value="bearer">Bearer token</option><option value="basic">Basic</option><option value="apiKey">API key</option></select>{authentication.type === 'bearer' && <input aria-label="Bearer token" type="password" value={authentication.token ?? ''} onChange={(event) => update({ ...authentication, token: event.target.value })} />}{authentication.type === 'basic' && <><input aria-label="Username" value={authentication.username ?? ''} onChange={(event) => update({ ...authentication, username: event.target.value })} /><input aria-label="Password" type="password" value={authentication.password ?? ''} onChange={(event) => update({ ...authentication, password: event.target.value })} /></>}{authentication.type === 'apiKey' && <><input aria-label="API key name" value={authentication.key ?? ''} onChange={(event) => update({ ...authentication, key: event.target.value })} /><input aria-label="API key value" type="password" value={authentication.value ?? ''} onChange={(event) => update({ ...authentication, value: event.target.value })} /></>}</fieldset>;
+}

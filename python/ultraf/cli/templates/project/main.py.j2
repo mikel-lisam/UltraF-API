@@ -1,0 +1,13 @@
+from ultraf import Application
+
+app = Application(title="{{ project_name }}")
+
+
+@app.get("/")
+def index():
+    return {"message": "Hello from {{ project_name }}"}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}

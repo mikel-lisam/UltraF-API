@@ -1,0 +1,28 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: ultraf-api
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "10"
+    spec:
+      containerConcurrency: 80
+      containers:
+        - image: us-docker.pkg.dev/PROJECT/ultraf/ultraf-api:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: ULTRAF_ENV
+              value: production
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ultraf-secrets
+                  key: database-url
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi

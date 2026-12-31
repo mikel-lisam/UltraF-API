@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ultraf-api
+  namespace: ultraf
+spec:
+  selector:
+    app: ultraf-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ultraf-worker
+  namespace: ultraf
+spec:
+  selector:
+    app: ultraf-worker
+  ports:
+    - name: health
+      port: 8081
+      targetPort: 8081

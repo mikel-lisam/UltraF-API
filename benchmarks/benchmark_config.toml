@@ -1,0 +1,12 @@
+[benchmark]
+iterations = 100
+warmup = 10
+timeout_seconds = 30
+output = "benchmarks/results/current.json"
+
+[benchmark.scenarios]
+enabled = ["plain_text", "json_response", "routing", "validation", "serialization", "dependency_injection", "middleware", "database", "concurrency", "websockets", "streaming", "startup", "memory"]
+
+[benchmark.report]
+baseline = "benchmarks/baseline.json"
+format = "table"

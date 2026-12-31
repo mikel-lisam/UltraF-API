@@ -1,0 +1,14 @@
+name: Build Docker images
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f deployments/docker/Dockerfile -t ultraf-api:ci .
+      - run: docker build -f deployments/docker/Dockerfile.dev -t ultraf-api-dev:ci .
+      - run: docker build -f deployments/docker/Dockerfile.worker -t ultraf-worker:ci .

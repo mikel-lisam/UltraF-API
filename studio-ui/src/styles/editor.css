@@ -1,0 +1,13 @@
+.request-editor, .response-viewer, .test-builder, .test-inspector, .test-canvas { padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); }
+.request-line, .key-value-row, .request-actions, .response-metadata, .assertion-editor, .secret-field { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .65rem 0; }
+.request-line .url-input { flex: 1; display: flex; gap: .5rem; }
+.request-line input { flex: 1; min-width: 12rem; }
+.code-editor, .code-editor textarea { display: block; width: 100%; }
+.code-editor textarea { min-height: 8rem; resize: vertical; }
+.json-viewer, .response-body { overflow: auto; max-height: 32rem; padding: 1rem; border-radius: var(--radius); background: var(--color-background); white-space: pre-wrap; }
+dl > div { display: flex; gap: 1rem; margin: .35rem 0; }
+dt { font-weight: 600; min-width: 8rem; }
+dd { margin: 0; overflow-wrap: anywhere; }
+.test-node { display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin: .4rem 0; text-align: left; }
+.test-node.selected { border-color: var(--color-primary); }
+.test-results li { margin: .5rem 0; }

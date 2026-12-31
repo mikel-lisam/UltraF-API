@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ultraf-config
+  namespace: ultraf
+data:
+  ULTRAF_ENV: production
+  ULTRAF_HOST: 0.0.0.0
+  ULTRAF_PORT: "8000"
+  ULTRAF_WORKERS: "2"
+  ULTRAF_LOG_LEVEL: INFO

@@ -1,0 +1,14 @@
+name: Security report
+description: Report a vulnerability privately through GitHub advisories
+title: "[Security]: "
+labels: [security]
+body:
+  - type: markdown
+    attributes:
+      value: Please use a private GitHub security advisory so details are not exposed publicly.
+  - type: textarea
+    id: impact
+    attributes:
+      label: Potential impact
+    validations:
+      required: true

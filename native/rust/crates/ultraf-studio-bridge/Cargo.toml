@@ -1,0 +1,13 @@
+[package]
+name = "ultraf-studio-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "UltraF studio-bridge component"
+
+[lib]
+path = "src/lib.rs"
+
+[lints]
+workspace = true

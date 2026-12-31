@@ -1,0 +1,5 @@
+[
+  {"name": "small", "value": {"message": "hello", "count": 1}},
+  {"name": "list", "value": [1, 2, 3, 4, 5]},
+  {"name": "nested", "value": {"user": {"name": "Ada", "roles": ["admin"]}}}
+]
