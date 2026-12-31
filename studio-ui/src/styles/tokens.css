@@ -1,15 +1,107 @@
+/* ==========================================================================
+   UltraF Studio — Design Tokens
+   Palette derived from the Ultra-F API glossy tech logo:
+   neon blue, cyan, magenta, green, amber on a deep dark canvas.
+   ========================================================================== */
+
 :root {
-  --color-primary: #5b5bd6;
-  --color-primary-hover: #4848b8;
-  --color-danger: #b42318;
-  --color-success: #067647;
-  --color-warning: #b54708;
-  --color-background: #f6f7fb;
+  /* ---- Brand palette (from the logo) ---- */
+  --ultraf-blue: #2b6fff;
+  --ultraf-cyan: #00c2ff;
+  --ultraf-magenta: #b534ff;
+  --ultraf-green: #00e6a8;
+  --ultraf-amber: #ffb547;
+  --ultraf-red: #ff4d6d;
+
+  /* ---- Primary (blue → cyan gradient brand) ---- */
+  --color-primary: #2b6fff;
+  --color-primary-hover: #1a5fe0;
+  --color-primary-soft: rgba(43, 111, 255, 0.14);
+  --color-primary-ring: rgba(43, 111, 255, 0.35);
+
+  /* ---- Semantic ---- */
+  --color-danger: #ff4d6d;
+  --color-danger-soft: rgba(255, 77, 109, 0.14);
+  --color-success: #00e6a8;
+  --color-success-soft: rgba(0, 230, 168, 0.14);
+  --color-warning: #ffb547;
+  --color-warning-soft: rgba(255, 181, 71, 0.14);
+  --color-info: #00c2ff;
+  --color-info-soft: rgba(0, 194, 255, 0.14);
+
+  /* ---- Surfaces (light) ---- */
+  --color-background: #eef1f8;
+  --color-background-2: #e3e8f4;
   --color-surface: #ffffff;
-  --color-foreground: #202124;
-  --color-muted: #667085;
-  --color-border: #d0d5dd;
-  --radius: 8px;
-  --shadow: 0 1px 3px rgb(16 24 40 / 10%);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-surface-2: #f7f9fd;
+  --color-surface-glass: rgba(255, 255, 255, 0.72);
+  --color-surface-glass-strong: rgba(255, 255, 255, 0.85);
+  --color-foreground: #161a26;
+  --color-foreground-2: #3a4152;
+  --color-muted: #6b7488;
+  --color-border: rgba(20, 30, 60, 0.12);
+  --color-border-strong: rgba(20, 30, 60, 0.2);
+
+  /* ---- Glass / shadow ---- */
+  --glass-blur: 18px;
+  --glass-saturate: 160%;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 6%), 0 1px 3px rgb(15 23 42 / 8%);
+  --shadow-md: 0 4px 12px rgb(15 23 42 / 8%), 0 2px 6px rgb(15 23 42 / 6%);
+  --shadow-lg: 0 12px 32px rgb(15 23 42 / 12%), 0 4px 12px rgb(15 23 42 / 8%);
+  --shadow-glow: 0 0 0 1px rgba(43, 111, 255, 0.18), 0 8px 24px rgba(43, 111, 255, 0.22);
+
+  /* ---- Radius (pill-forward) ---- */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* ---- Typography ---- */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Code', Consolas, monospace;
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition: 180ms var(--ease-out);
+
+  /* ---- Gradients ---- */
+  --gradient-brand: linear-gradient(135deg, var(--ultraf-blue) 0%, var(--ultraf-cyan) 100%);
+  --gradient-brand-soft: linear-gradient(135deg, rgba(43, 111, 255, 0.12) 0%, rgba(0, 194, 255, 0.12) 100%);
+  --gradient-aurora: linear-gradient(120deg, rgba(43, 111, 255, 0.16), rgba(181, 52, 255, 0.10), rgba(0, 194, 255, 0.16));
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* ---- Surfaces (dark, glassy) ---- */
+  --color-background: #0a0d18;
+  --color-background-2: #0d1120;
+  --color-surface: rgba(22, 27, 46, 0.72);
+  --color-surface-2: rgba(28, 34, 56, 0.6);
+  --color-surface-glass: rgba(24, 30, 52, 0.55);
+  --color-surface-glass-strong: rgba(30, 38, 64, 0.78);
+  --color-foreground: #eef1f8;
+  --color-foreground-2: #b8c0d4;
+  --color-muted: #828da0;
+  --color-border: rgba(120, 140, 200, 0.14);
+  --color-border-strong: rgba(120, 140, 200, 0.26);
+
+  /* Brighter brand on dark for glow */
+  --color-primary: #4d8bff;
+  --color-primary-hover: #6ba0ff;
+  --color-primary-soft: rgba(77, 139, 255, 0.16);
+  --color-primary-ring: rgba(77, 139, 255, 0.4);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-md: 0 4px 14px rgb(0 0 0 / 45%);
+  --shadow-lg: 0 16px 40px rgb(0 0 0 / 55%);
+  --shadow-glow: 0 0 0 1px rgba(77, 139, 255, 0.25), 0 8px 28px rgba(77, 139, 255, 0.3);
+
+  --gradient-aurora: linear-gradient(120deg, rgba(43, 111, 255, 0.22), rgba(181, 52, 255, 0.14), rgba(0, 194, 255, 0.22));
+}
+
+:root {
+  font-family: var(--font-sans);
 }

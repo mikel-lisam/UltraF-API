@@ -1,9 +1,27 @@
-:root, :root[data-theme='light'] { color-scheme: light; }
+/* Theme resolution — light is the :root default, dark is opt-in via
+   data-theme="dark" (see tokens.css). This file holds only transitions
+   and theme-aware utility tweaks. */
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-background: #17181c;
-  --color-surface: #24262b;
-  --color-foreground: #f1f3f4;
-  --color-muted: #b0b5bd;
-  --color-border: #4b4f58;
+}
+
+/* Smooth theme switching */
+:root {
+  transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

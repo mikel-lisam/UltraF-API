@@ -12,7 +12,7 @@ from .config import StudioConfig
 from .execution import ExecutionPolicy, NativeExecutor
 from .logs import LogBuffer
 from .origin_policy import OriginPolicy
-from .storage import StudioStore
+from .storage import StudioBackups, StudioStore
 
 _STATE_CHANGING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
@@ -38,18 +38,33 @@ class StudioApplication(Application):
             allowed_origins=self.studio_config.allowed_origins,
         ))
         super().__init__(title="UltraF Studio", version=_package_version, debug=False)
-        # Capture framework log records for the Studio logs view.
+        # Capture framework log records for the Studio logs view.  Attach to
+        # both the UltraF framework logger and Uvicorn's access logger so the
+        # exported logs include request/response records from a running server.
         self.log_buffer = LogBuffer()
         self.log_buffer.setLevel(logging.INFO)
-        logging.getLogger("ultraf").addHandler(self.log_buffer)
+        self._log_buffer_loggers = ("ultraf", "uvicorn", "uvicorn.access", "uvicorn.error")
+        for name in self._log_buffer_loggers:
+            logging.getLogger(name).addHandler(self.log_buffer)
+        # Uvicorn calls logging.config.dictConfig() when the server starts,
+        # which replaces handlers and would detach the buffer.  Re-attach in
+        # the lifespan startup hook, which runs after Uvicorn configures
+        # logging so records are captured for the logs view and export.
+        self.lifespan.on_startup(self._reattach_log_buffer)
         self.state.studio_store = self.store
         self.state.studio_executor = self.executor
         self.state.studio_config = self.studio_config
         self.state.studio_csrf = self.csrf
         self.state.studio_logs = self.log_buffer
+        self.state.studio_backups = StudioBackups(self.store)
         self.target_app.state.studio_store = self.store
         self.middleware.add(self._security_middleware)
         self._register_routes()
+
+    def _reattach_log_buffer(self) -> None:
+        """Re-attach the log buffer after Uvicorn reconfigures logging."""
+        for name in self._log_buffer_loggers:
+            logging.getLogger(name).addHandler(self.log_buffer)
 
     async def _security_middleware(self, request, call_next):
         public_endpoints = {routes.studio_index, routes.studio_asset, routes.health, routes.token}
@@ -112,7 +127,13 @@ class StudioApplication(Application):
         self.get("/studio/openapi.json", routes.openapi)
         self.get("/studio/routes", routes.route_list)
         self.get("/studio/logs", routes.logs)
+        self.get("/studio/logs/export", routes.logs_export)
         self.get("/studio/settings", routes.settings)
+        self.post("/studio/performance", routes.performance_run)
+        self.get("/studio/export", routes.export_data)
+        self.post("/studio/import", routes.import_data)
+        self.post("/studio/backups", routes.backup_create)
+        self.post("/studio/backups/restore", routes.backup_restore)
         self.get("/studio/{asset_path:path}", routes.studio_asset)
 
     async def handle(self, request):

@@ -2,6 +2,7 @@ import { createContext, useMemo, useState, type ReactNode } from 'react';
 import { QueryClient, queryClient } from './query-client';
 import { defaultPermissions } from './permissions';
 import { AuthProvider } from '../features/auth/auth-context';
+import { ActivityProvider } from '../features/activity/activity-context';
 import type { Theme } from './theme';
 import type { Permission } from '../types/studio';
 
@@ -19,7 +20,9 @@ export function Providers({ children }: { children: ReactNode }) {
     <ThemeContext.Provider value={themeValue}>
       <PermissionContext.Provider value={permissionValue}>
         <AuthProvider>
-          <QueryClientContext.Provider value={client}>{children}</QueryClientContext.Provider>
+          <ActivityProvider>
+            <QueryClientContext.Provider value={client}>{children}</QueryClientContext.Provider>
+          </ActivityProvider>
         </AuthProvider>
       </PermissionContext.Provider>
     </ThemeContext.Provider>
