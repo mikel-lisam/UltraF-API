@@ -8,7 +8,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -f deployments/docker/Dockerfile -t ultraf-api:ci .
       - run: docker build -f deployments/docker/Dockerfile.dev -t ultraf-api-dev:ci .
       - run: docker build -f deployments/docker/Dockerfile.worker -t ultraf-worker:ci .
