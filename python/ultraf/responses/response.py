@@ -80,7 +80,10 @@ class Response:
         await send({
             "type": "http.response.start",
             "status": self.status_code,
-            "headers": [(key.encode(), value.encode()) for key, value in response_headers.items()],
+            "headers": [
+                (key.encode("latin-1"), value.encode("latin-1"))
+                for key, value in response_headers.items()
+            ],
         })
         await send({"type": "http.response.body", "body": body, "more_body": False})
         if self.background is not None:

@@ -1,5 +1,6 @@
 [app]
 name = "ultraf"
+environment = "production"
 debug = false
 host = "0.0.0.0"
 port = 8000
@@ -10,6 +11,8 @@ level = "INFO"
 format = "json"
 
 [security]
+# Supply these through the platform secret manager; never commit real values.
+secret_key = "${ULTRAF_SECRET_KEY}"
 allowed_origins = []
 trusted_hosts = []
 secure_cookies = true

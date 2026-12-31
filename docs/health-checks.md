@@ -1,24 +1,24 @@
-# Health Checks
+# Health checks
 
-## Overview
-
-This page explains health checks in UltraF, including configuration, usage, and operational considerations.
-
-## Example
+Use `/health/live` for Kubernetes/container liveness and `/health/ready` for
+readiness. Liveness does not depend on external services; readiness runs the
+registered checks and returns `503` when they fail or time out.
 
 ```python
 from ultraf import Application
+from ultraf.observability.health import HealthRegistry
 
-app = Application(title="UltraF")
+app = Application()
+registry = HealthRegistry(timeout=2)
+app.state.health_registry = registry
 
-@app.get("/")
-def index():
-    return {"message": "Hello"}
+@registry.register("database")
+async def database():
+    # Return a boolean, "ok", or a mapping with a status field.
+    return {"status": "ok"}
 ```
 
-## Related topics
-
-- [Configuration](configuration.md)
-- [Testing](testing.md)
-- [Deployment](deployment.md)
-- [Troubleshooting](troubleshooting.md)
+Checks run concurrently. Synchronous checks are kept off the event loop, and
+failures are logged without exposing raw exception details in the response.
+Applications can define their own routes with the same paths; those routes take
+precedence over the built-in fallbacks.

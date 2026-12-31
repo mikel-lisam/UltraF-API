@@ -20,4 +20,11 @@ class Queue:
     def empty(self) -> bool:
         return self._queue.empty()
 
+    async def join(self) -> None:
+        """Wait until all queued items have been marked as done."""
+        await self._queue.join()
+
+
 QueueClient = Queue
+
+__all__ = ["Queue", "QueueClient"]

@@ -28,7 +28,10 @@ class StreamingResponse(Response):
         await send({
             "type": "http.response.start",
             "status": self.status_code,
-            "headers": [(key.lower().encode(), value.encode()) for key, value in self.headers.items()],
+            "headers": [
+                (key.lower().encode("latin-1"), value.encode("latin-1"))
+                for key, value in self.headers.items()
+            ],
         })
         if scope.get("method", "").upper() == "HEAD":
             await send({"type": "http.response.body", "body": b"", "more_body": False})
