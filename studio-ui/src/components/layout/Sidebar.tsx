@@ -8,5 +8,5 @@ const links = [
 ] as const;
 
 export function Sidebar() {
-  return <nav className="sidebar" aria-label="Main navigation"><div className="brand">UltraF <span>Studio</span></div><ul>{links.map(([to, label]) => <li key={to}><NavLink to={to} end={to === '/'}>{label}</NavLink></li>)}</ul></nav>;
+  return <nav className="sidebar" aria-label="Main navigation"><div className="brand"><img src="/ultra-f-api.png" alt="ULTRA-F API" /><span>Studio</span></div><ul>{links.map(([to, label]) => <li key={to}><NavLink to={to} end={to === '/'}>{label}</NavLink></li>)}</ul></nav>;
 }

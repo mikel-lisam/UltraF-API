@@ -3,13 +3,18 @@ from ultraf.application import Application
 from .config import StudioConfig
 from .storage import StudioStore
 from .execution import NativeExecutor, ExecutionPolicy
+from .authentication import StudioAuthenticator
+from .origin_policy import OriginPolicy
 from . import routes
 
 class StudioApplication(Application):
     def __init__(self, target_app: Application | None = None, config: StudioConfig | None = None,
-                 store: StudioStore | None = None, **kwargs) -> None:
+                 store: StudioStore | None = None, authenticator: StudioAuthenticator | None = None,
+                 **kwargs) -> None:
         self.target_app = target_app or Application(**kwargs)
         self.studio_config = config or StudioConfig()
+        self.authenticator = authenticator
+        self.origin_policy = OriginPolicy(self.studio_config.allowed_origins)
         self.store = store or StudioStore(self.studio_config.storage_path)
         self.executor = NativeExecutor(self.target_app, ExecutionPolicy(
             max_response_bytes=self.studio_config.max_response_bytes,
@@ -23,10 +28,36 @@ class StudioApplication(Application):
         self.state.studio_executor = self.executor
         self.state.studio_config = self.studio_config
         self.target_app.state.studio_store = self.store
+        self.middleware.add(self._security_middleware)
         self._register_routes()
 
+    async def _security_middleware(self, request, call_next):
+        public_endpoints = {routes.studio_index, routes.studio_asset, routes.health, routes.token}
+        route = request.route
+        if self.studio_config.authentication_required and (
+            route is None or route.endpoint not in public_endpoints
+        ):
+            token = (request.headers.get("authorization") or "").removeprefix("Bearer ")
+            payload = self.authenticator.verify_token(token) if self.authenticator and token else None
+            if payload is None:
+                from ultraf.responses import JSONResponse
+
+                return JSONResponse({"detail": "Studio authentication required"}, status_code=401)
+            request.state["studio_user"] = payload
+        origin = request.headers.get("origin")
+        if origin:
+            same_origin = origin == f"{request.scheme}://{request.host}"
+            if not same_origin and not self.origin_policy.allows(origin):
+                from ultraf.responses import JSONResponse
+
+                return JSONResponse({"detail": "Origin is not allowed"}, status_code=403)
+        return await call_next(request)
+
     def _register_routes(self) -> None:
+        self.get("/studio", routes.studio_index)
+        self.get("/studio/", routes.studio_index)
         self.get("/studio/health", routes.health)
+        self.post("/studio/auth/token", routes.token)
         self.get("/studio/collections", routes.list_collections)
         self.post("/studio/collections", routes.create_collection)
         self.get("/studio/collections/{collection_id}", routes.get_collection)
@@ -53,6 +84,7 @@ class StudioApplication(Application):
         self.get("/studio/routes", routes.route_list)
         self.get("/studio/logs", routes.logs)
         self.get("/studio/settings", routes.settings)
+        self.get("/studio/{asset_path:path}", routes.studio_asset)
 
     async def handle(self, request):
         # Route handlers need access to the Studio application state.
@@ -65,7 +97,8 @@ class StudioApplication(Application):
     async def close(self) -> None:
         self.store.close()
 
-def create_studio_app(target_app: Application | None = None, config: StudioConfig | None = None, **kwargs) -> StudioApplication:
-    return StudioApplication(target_app=target_app, config=config, **kwargs)
+def create_studio_app(target_app: Application | None = None, config: StudioConfig | None = None,
+                      authenticator: StudioAuthenticator | None = None, **kwargs) -> StudioApplication:
+    return StudioApplication(target_app=target_app, config=config, authenticator=authenticator, **kwargs)
 
 __all__ = ["StudioApplication", "create_studio_app"]

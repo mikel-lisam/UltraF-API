@@ -1,5 +1,6 @@
 """HTTP request object used by routes and test clients."""
-from typing import Any, Mapping
+from collections.abc import Iterable, Mapping
+from typing import Any
 from urllib.parse import urlsplit
 from .headers import Headers
 from .cookies import parse_cookies
@@ -7,10 +8,12 @@ from .query import QueryParams
 from .forms import parse_form
 
 class Request:
-    def __init__(self, method: str = "GET", url: str = "/", headers: Mapping | None = None,
+    def __init__(self, method: str = "GET", url: str = "/", headers: Mapping | Iterable[tuple[str, str]] | None = None,
                  body: bytes | str | None = b"", query_params=None, path_params: dict | None = None,
                  client=None, state: dict | None = None) -> None:
         self.app: object = None
+        self.route: object = None
+        self.scope: dict = {}
         self.method = method.upper()
         self.url = url
         self.headers = headers if isinstance(headers, Headers) else Headers(headers)

@@ -1,6 +1,14 @@
-# UltraF-API
+# ULTRA-F API
 
-UltraF is a typed Python web framework with an optional native Rust runtime, a C ABI, a Go worker service, and a React-based Studio for API exploration and testing.
+<p align="center">
+  <img src="docs/assets/ultra-f-api.png" alt="ULTRA-F API logo" width="480" />
+</p>
+
+**Maximum capability. Minimum complexity. Engineered without compromise.**
+
+UltraF is a Python-first backend framework with a native Rust runtime architecture, a C ABI, a Go worker service, and the bundled ULTRA-F Studio API engineering platform.
+
+Founded by **Edusei Mikel Lisamba** under **NURIØN DEV LABS**.
 
 ## Repository layout
 

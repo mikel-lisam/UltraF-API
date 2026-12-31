@@ -1,27 +1,55 @@
-"""Application object tying routing, middleware, and lifecycle together."""
+"""Application object tying routing, middleware, lifecycle, and errors together."""
+from __future__ import annotations
+
+import logging
+import uuid
 from collections.abc import Callable
-from ultraf.requests import Request
-from ultraf.responses import Response, JSONResponse, TextResponse
-from ultraf.exceptions import HTTPException, ValidationException, UltraFException
-from ultraf.dependencies.injection import invoke
+from typing import Any
+
+from ultraf.dependencies.injection import invoke, maybe_await
+from ultraf.exceptions import HTTPException, UltraFException, ValidationException
 from ultraf.middleware import MiddlewareManager
+from ultraf.requests import Request
+from ultraf.responses import JSONResponse, Response, TextResponse
 from ultraf.routing import Router
-from .state import State
+
 from .lifespan import Lifespan
+from .state import State
+
+logger = logging.getLogger("ultraf.application")
+
 
 class Application:
-    def __init__(self, *, debug: bool = False, title: str = "UltraF",
-                 version: str = "0.1.0", routes=None, middleware=None,
-                 state: dict | None = None, **kwargs) -> None:
+    def __init__(
+        self,
+        *,
+        debug: bool = False,
+        title: str = "UltraF",
+        name: str | None = None,
+        version: str = "0.1.0",
+        description: str | None = None,
+        routes=None,
+        middleware=None,
+        state: dict | None = None,
+        studio=None,
+        **kwargs,
+    ) -> None:
         self.debug = debug
         self.title = title
+        self.name = name or title
         self.version = version
+        self.description = description
+        self.studio = studio
         self.router = Router()
+        # Keep the manager as ``middleware`` for backwards compatibility.  It is
+        # callable, so ``@app.middleware`` is also supported.
         self.middleware = MiddlewareManager()
         self.state = State(**(state or {}))
         self.lifespan = Lifespan(self)
         self.exception_handlers: dict[type, Callable] = {}
+        self.dependency_overrides: dict[object, object] = {}
         self.config = dict(kwargs)
+        self._started = False
         for route in routes or []:
             self.router.add(route)
         for item in middleware or []:
@@ -37,43 +65,42 @@ class Application:
     def route(self, path: str, methods=None, **kwargs):
         return self.router.route(path, methods=methods, **kwargs)
 
-    def get(self, path: str, endpoint=None, methods=None, **kwargs):
+    def api_route(self, path: str, methods=None, **kwargs):
+        return self.router.api_route(path, methods=methods, **kwargs)
+
+    def _method_route(self, method: str, path: str, endpoint=None, methods=None, **kwargs):
         if endpoint is not None:
-            return self.add_route(path, endpoint, methods=methods or ["GET"], **kwargs)
-        return self.router.get(path, methods=methods, **kwargs)
+            return self.add_route(path, endpoint, methods=methods or [method], **kwargs)
+        return getattr(self.router, method.lower())(path, methods=methods, **kwargs)
+
+    def get(self, path: str, endpoint=None, methods=None, **kwargs):
+        return self._method_route("GET", path, endpoint, methods, **kwargs)
 
     def post(self, path: str, endpoint=None, methods=None, **kwargs):
-        if endpoint is not None:
-            return self.add_route(path, endpoint, methods=methods or ["POST"], **kwargs)
-        return self.router.post(path, methods=methods, **kwargs)
+        return self._method_route("POST", path, endpoint, methods, **kwargs)
 
     def put(self, path: str, endpoint=None, methods=None, **kwargs):
-        if endpoint is not None:
-            return self.add_route(path, endpoint, methods=methods or ["PUT"], **kwargs)
-        return self.router.put(path, methods=methods, **kwargs)
+        return self._method_route("PUT", path, endpoint, methods, **kwargs)
 
     def patch(self, path: str, endpoint=None, methods=None, **kwargs):
-        if endpoint is not None:
-            return self.add_route(path, endpoint, methods=methods or ["PATCH"], **kwargs)
-        return self.router.patch(path, methods=methods, **kwargs)
+        return self._method_route("PATCH", path, endpoint, methods, **kwargs)
 
     def delete(self, path: str, endpoint=None, methods=None, **kwargs):
-        if endpoint is not None:
-            return self.add_route(path, endpoint, methods=methods or ["DELETE"], **kwargs)
-        return self.router.delete(path, methods=methods, **kwargs)
+        return self._method_route("DELETE", path, endpoint, methods, **kwargs)
 
     def options(self, path: str, endpoint=None, methods=None, **kwargs):
-        if endpoint is not None:
-            return self.add_route(path, endpoint, methods=methods or ["OPTIONS"], **kwargs)
-        return self.router.options(path, methods=methods, **kwargs)
+        return self._method_route("OPTIONS", path, endpoint, methods, **kwargs)
 
     def head(self, path: str, endpoint=None, methods=None, **kwargs):
-        if endpoint is not None:
-            return self.add_route(path, endpoint, methods=methods or ["HEAD"], **kwargs)
-        return self.router.head(path, methods=methods, **kwargs)
+        return self._method_route("HEAD", path, endpoint, methods, **kwargs)
 
     def include_router(self, router, prefix: str = "") -> None:
         self.router.include_router(router, prefix=prefix)
+
+    def openapi(self) -> dict:
+        from ultraf.openapi import OpenAPIGenerator
+
+        return OpenAPIGenerator(self).generate()
 
     def add_middleware(self, middleware, *args, **kwargs):
         return self.middleware.add(middleware, *args, **kwargs)
@@ -89,80 +116,202 @@ class Application:
         self.exception_handlers[exception_type] = handler
         return handler
 
+    def exception_handler(self, exception_type):
+        def decorator(handler):
+            return self.add_exception_handler(exception_type, handler)
+
+        return decorator
+
+    def override_dependency(self, dependency, replacement):
+        self.dependency_overrides[dependency] = replacement
+        return replacement
+
+    def clear_dependency_overrides(self) -> None:
+        self.dependency_overrides.clear()
+
     async def startup(self) -> None:
+        if self._started:
+            return
         await self.lifespan.startup()
+        self._started = True
 
     async def shutdown(self) -> None:
+        if not self._started:
+            return
         await self.lifespan.shutdown()
+        self._started = False
+
+    def _handler_for(self, exc: Exception):
+        for cls in type(exc).__mro__:
+            if cls in self.exception_handlers:
+                return self.exception_handlers[cls]
+        return None
+
+    async def _error_response(self, request: Request, exc: Exception) -> Response:
+        handler = self._handler_for(exc)
+        if handler is not None:
+            result = handler(request, exc)
+            result = await maybe_await(result)
+            if isinstance(result, Response):
+                return result
+            return self._make_response(result, None, request)
+        if isinstance(exc, HTTPException):
+            return JSONResponse(
+                {"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers
+            )
+        if isinstance(exc, ValidationException):
+            return JSONResponse({"detail": exc.errors}, status_code=exc.status_code)
+        if isinstance(exc, UltraFException):
+            return JSONResponse(
+                {"detail": exc.message, "details": exc.details}, status_code=exc.status_code
+            )
+        request_id = request.state.get("request_id")
+        logger.exception(
+            "Unhandled application exception request_id=%s", request_id, exc_info=exc
+        )
+        if self.debug:
+            import traceback
+
+            return JSONResponse(
+                {
+                    "detail": str(exc),
+                    "type": type(exc).__name__,
+                    "traceback": "".join(traceback.format_exception(type(exc), exc, exc.__traceback__)),
+                },
+                status_code=500,
+            )
+        return JSONResponse({"detail": "Internal Server Error"}, status_code=500)
+
+    @staticmethod
+    def _semantic_status(request: Request, route, result: Any) -> int:
+        if route is not None and route.status_code is not None:
+            return int(route.status_code)
+        method = request.method.upper()
+        if method == "POST" and result is not None:
+            return 201
+        if method in {"PUT", "PATCH", "DELETE"} and result is None:
+            return 204
+        return 200
+
+    def _make_response(self, result: Any, route, request: Request | None = None) -> Response:
+        request = request or Request()
+        if isinstance(result, Response):
+            return result
+        if isinstance(result, tuple) and len(result) == 2 and isinstance(result[1], int):
+            result, status_code = result
+            if isinstance(result, Response):
+                result.status_code = status_code
+                return result
+            return self._response_with_status(result, status_code, request)
+        status_code = self._semantic_status(request, route, result)
+        return self._response_with_status(result, status_code, request)
+
+    def _response_with_status(self, result: Any, status_code: int, request: Request) -> Response:
+        if isinstance(result, Response):
+            return result
+        if result is None and status_code in {204, 304}:
+            return Response(status_code=status_code)
+        if result is None:
+            return JSONResponse(None, status_code=status_code)
+        if hasattr(result, "model_dump") or isinstance(result, (dict, list, int, float, bool)):
+            return JSONResponse(result, status_code=status_code)
+        if isinstance(result, bytes):
+            return Response(result, status_code=status_code, media_type="application/octet-stream")
+        return TextResponse(str(result), status_code=status_code)
 
     async def _endpoint_response(self, request: Request, route) -> Response:
         try:
             result = await invoke(route.endpoint, request)
-            if isinstance(result, Response):
-                return result
-            if result is None:
-                return JSONResponse(None)
-            if isinstance(result, (dict, list, int, float, bool)):
-                return JSONResponse(result)
-            if isinstance(result, bytes):
-                return Response(result)
-            return TextResponse(str(result))
-        except HTTPException as exc:
-            handler = self.exception_handlers.get(type(exc))
-            if handler:
-                return await handler(request, exc)
-            return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers)
-        except ValidationException as exc:
-            return JSONResponse({"detail": exc.errors}, status_code=exc.status_code)
-        except UltraFException as exc:
-            handler = self.exception_handlers.get(type(exc))
-            if handler:
-                return await handler(request, exc)
-            return JSONResponse({"detail": exc.message, "details": exc.details}, status_code=exc.status_code)
+            return self._make_response(result, route, request)
         except Exception as exc:
-            handler = self.exception_handlers.get(type(exc))
-            if handler:
-                return await handler(request, exc)
-            if self.debug:
-                return JSONResponse({"detail": str(exc), "type": type(exc).__name__}, status_code=500)
-            return JSONResponse({"detail": "Internal Server Error"}, status_code=500)
+            return await self._error_response(request, exc)
 
     async def handle(self, request: Request) -> Response:
         request.app = self
+        request.state.setdefault("request_id", request.headers.get("x-request-id") or str(uuid.uuid4()))
+        request.state.setdefault("correlation_id", request.state["request_id"])
         route, params = self.router.match(request.method, request.path)
-        if route is None:
-            if params and "allowed_methods" in params:
-                return JSONResponse({"detail": "Method Not Allowed"}, status_code=405,
-                                    headers={"allow": ", ".join(params["allowed_methods"])})
-            return JSONResponse({"detail": "Not Found"}, status_code=404)
-        request.path_params = params
-        async def final_handler(req):
+        request.route = route
+        request.path_params = params if route is not None else {}
+
+        async def final_handler(req: Request) -> Response:
+            if route is None:
+                allowed = (params or {}).get("allowed_methods", [])
+                if req.method.upper() == "OPTIONS" and allowed:
+                    return Response(status_code=204, headers={"allow": ", ".join(allowed)})
+                if allowed:
+                    return JSONResponse(
+                        {"detail": "Method Not Allowed"},
+                        status_code=405,
+                        headers={"allow": ", ".join(allowed)},
+                    )
+                return JSONResponse({"detail": "Not Found"}, status_code=404)
             return await self._endpoint_response(req, route)
-        handler = self.middleware.wrap(final_handler)
-        return await handler(request)
+
+        middlewares = list(self.middleware._middlewares)
+        if route is not None:
+            middlewares.extend((item, (), {}) for item in route.middleware)
+        handler = MiddlewareManager.wrap_with(final_handler, middlewares)
+        try:
+            response = await handler(request)
+            if not isinstance(response, Response):
+                response = self._make_response(response, route, request)
+        except Exception as exc:
+            response = await self._error_response(request, exc)
+        response.headers.setdefault("x-request-id", request.state["request_id"])
+        if request.method.upper() == "HEAD" and response.status_code not in {204, 304}:
+            response.headers["content-length"] = str(getattr(response, "_original_body_length", len(response.body)))
+            response.body = b""
+        return response
 
     async def __call__(self, scope, receive, send) -> None:
         if scope["type"] == "lifespan":
             while True:
                 message = await receive()
                 if message["type"] == "lifespan.startup":
-                    await self.startup()
+                    try:
+                        await self.startup()
+                    except Exception as exc:
+                        await send({"type": "lifespan.startup.failed", "message": str(exc)})
+                        return
                     await send({"type": "lifespan.startup.complete"})
                 elif message["type"] == "lifespan.shutdown":
-                    await self.shutdown()
+                    try:
+                        await self.shutdown()
+                    except Exception as exc:
+                        await send({"type": "lifespan.shutdown.failed", "message": str(exc)})
+                        return
                     await send({"type": "lifespan.shutdown.complete"})
                     return
+            return
         if scope["type"] != "http":
             return
+        response: Response
         body = b""
+        maximum_body = int(self.config.get("max_body_bytes", 10 * 1024 * 1024))
         while True:
             message = await receive()
             body += message.get("body", b"")
+            if len(body) > maximum_body:
+                response = JSONResponse({"detail": "Request body too large"}, status_code=413)
+                await response(scope, receive, send)
+                return
             if not message.get("more_body", False):
                 break
-        headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
+        headers = [(key.decode().lower(), value.decode()) for key, value in scope.get("headers", [])]
         query = scope.get("query_string", b"").decode()
-        request = Request(scope["method"], scope.get("path", "/") + (("?" + query) if query else ""),
-                          headers=headers, body=body)
+        request = Request(
+            scope["method"],
+            scope.get("path", "/") + (("?" + query) if query else ""),
+            headers=headers,
+            body=body,
+            client=scope.get("client"),
+        )
+        request.scope = scope
         response = await self.handle(request)
         await response(scope, receive, send)
+
+
+UltraF = Application
+
+__all__ = ["Application", "UltraF"]
