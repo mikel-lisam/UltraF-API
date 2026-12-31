@@ -5,7 +5,16 @@ pub struct Connection {
 }
 
 impl Connection {
-    pub fn open(database: impl Into<String>) -> Self { Self { database: database.into(), closed: false } }
-    pub fn close(&mut self) { self.closed = true; }
-    pub fn is_closed(&self) -> bool { self.closed }
+    pub fn open(database: impl Into<String>) -> Self {
+        Self {
+            database: database.into(),
+            closed: false,
+        }
+    }
+    pub fn close(&mut self) {
+        self.closed = true;
+    }
+    pub fn is_closed(&self) -> bool {
+        self.closed
+    }
 }

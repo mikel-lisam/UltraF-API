@@ -6,6 +6,10 @@ pub struct Schema {
 }
 
 impl Schema {
-    pub fn field(&mut self, name: impl Into<String>, kind: impl Into<String>) { self.fields.insert(name.into(), kind.into()); }
-    pub fn contains(&self, name: &str) -> bool { self.fields.contains_key(name) }
+    pub fn field(&mut self, name: impl Into<String>, kind: impl Into<String>) {
+        self.fields.insert(name.into(), kind.into());
+    }
+    pub fn contains(&self, name: &str) -> bool {
+        self.fields.contains_key(name)
+    }
 }

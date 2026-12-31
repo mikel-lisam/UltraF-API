@@ -4,6 +4,13 @@ pub struct RouteGroup {
 }
 
 impl RouteGroup {
-    pub fn new(prefix: impl Into<String>) -> Self { Self { prefix: prefix.into(), routes: Vec::new() } }
-    pub fn add(&mut self, path: impl Into<String>) { self.routes.push(format!("{}{}", self.prefix, path.into())); }
+    pub fn new(prefix: impl Into<String>) -> Self {
+        Self {
+            prefix: prefix.into(),
+            routes: Vec::new(),
+        }
+    }
+    pub fn add(&mut self, path: impl Into<String>) {
+        self.routes.push(format!("{}{}", self.prefix, path.into()));
+    }
 }

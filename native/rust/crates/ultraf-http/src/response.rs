@@ -9,7 +9,11 @@ pub struct Response {
 
 impl Response {
     pub fn new(status: u16) -> Self {
-        Self { status, headers: Headers::new(), body: Body::default() }
+        Self {
+            status,
+            headers: Headers::new(),
+            body: Body::default(),
+        }
     }
     pub fn json(status: u16, body: impl Into<Body>) -> Self {
         let mut response = Self::new(status);
@@ -19,12 +23,16 @@ impl Response {
     }
     pub fn text(status: u16, body: impl Into<Body>) -> Self {
         let mut response = Self::new(status);
-        response.headers.insert("content-type", "text/plain; charset=utf-8");
+        response
+            .headers
+            .insert("content-type", "text/plain; charset=utf-8");
         response.body = body.into();
         response
     }
 }
 
 impl Default for Response {
-    fn default() -> Self { Self::new(200) }
+    fn default() -> Self {
+        Self::new(200)
+    }
 }

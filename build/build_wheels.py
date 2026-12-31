@@ -12,12 +12,15 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sdist-only", action="store_true")
     parser.add_argument("--wheel-only", action="store_true")
+    parser.add_argument("--skip-studio", action="store_true", help="reuse staged Studio assets")
     args = parser.parse_args(argv)
     try:
         import build  # noqa: F401
     except ImportError:
         print("Install the 'build' package first: python -m pip install build", file=sys.stderr)
         return 1
+    if not args.skip_studio:
+        subprocess.run([sys.executable, str(ROOT / "tools" / "build_studio.py")], cwd=ROOT, check=True)
     command = [sys.executable, "-m", "build"]
     if args.sdist_only:
         command.append("--sdist")

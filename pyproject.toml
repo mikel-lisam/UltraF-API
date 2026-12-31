@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
 
 [project]
 name = "ultraf-api"
@@ -21,22 +21,25 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5", "mypy>=1.10"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5", "mypy>=1.10", "build>=1.2"]
 studio = ["fastapi>=0.110", "uvicorn>=0.29"]
 test = ["pytest>=8", "pytest-asyncio>=0.23"]
 
 [project.scripts]
 ultraf = "ultraf.cli.main:main"
 
-[tool.setuptools]
-package-dir = {"" = "python"}
-include-package-data = true
-
-[tool.setuptools.packages.find]
-where = ["python"]
-
-[tool.setuptools.package-data]
-ultraf = ["py.typed", "studio/assets/**/*"]
+[tool.maturin]
+manifest-path = "native/rust/crates/ultraf-python/Cargo.toml"
+module-name = "ultraf._native"
+python-source = "python"
+features = ["pyo3/extension-module"]
+include = [
+  { path = "ultraf/studio/assets/**/*", format = ["sdist", "wheel"] },
+  { path = "ultraf/py.typed", format = ["sdist", "wheel"] },
+  { path = "docs/assets/ultra-f-api.png", format = "sdist" },
+  { path = "README.md", format = "sdist" },
+  { path = "LICENSE", format = "sdist" },
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

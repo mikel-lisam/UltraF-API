@@ -2,12 +2,33 @@
 from ultraf.responses import JSONResponse
 from ultraf.exceptions import HTTPException
 from .api import collections, environments, requests as saved_requests, tests, history
+from .assets import get_asset
 
 async def _json(request):
     return await request.json() or {}
 
 async def health(request):
     return JSONResponse({"status": "ok", "service": "ultraf-studio"})
+
+
+async def studio_index(request):
+    return get_asset("index.html")
+
+
+async def studio_asset(request):
+    return get_asset(request.path_params["asset_path"])
+
+
+async def token(request):
+    authenticator = request.app.authenticator
+    if authenticator is None:
+        raise HTTPException(503, "Studio authentication is not configured")
+    data = await _json(request)
+    user = authenticator.authenticate(data.get("username", ""), data.get("password", ""))
+    if user is None:
+        raise HTTPException(401, "Invalid Studio credentials")
+    return JSONResponse({"access_token": authenticator.issue_token(user), "token_type": "bearer"})
+
 
 async def list_collections(request):
     return JSONResponse(collections.list_collections(request.app.state.studio_store))

@@ -14,7 +14,10 @@ class SSEResponse(StreamingResponse):
     def __init__(self, content, status_code: int = 200, headers=None) -> None:
         if isinstance(content, (str, bytes, dict, list)):
             import json
-            data = content if isinstance(content, str) else json.dumps(content)
+            if isinstance(content, bytes):
+                data = content.decode("utf-8")
+            else:
+                data = content if isinstance(content, str) else json.dumps(content)
             content = _events(data)
         super().__init__(content, status_code=status_code, headers=headers, media_type="text/event-stream")
         self.headers["cache-control"] = "no-cache"

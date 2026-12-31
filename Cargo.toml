@@ -11,6 +11,7 @@ members = [
   "native/rust/crates/ultraf-observability",
   "native/rust/crates/ultraf-database",
   "native/rust/crates/ultraf-studio-bridge",
+  "native/rust/crates/ultraf-python",
 ]
 resolver = "2"
 

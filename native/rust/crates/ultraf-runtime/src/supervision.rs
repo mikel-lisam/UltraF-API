@@ -6,8 +6,19 @@ pub struct Supervisor {
 }
 
 impl Supervisor {
-    pub fn new() -> Self { Self { shutdown: Shutdown::default(), restart_delay_seconds: 1 } }
-    pub fn should_restart(&self) -> bool { !self.shutdown.is_requested() }
+    pub fn new() -> Self {
+        Self {
+            shutdown: Shutdown::default(),
+            restart_delay_seconds: 1,
+        }
+    }
+    pub fn should_restart(&self) -> bool {
+        !self.shutdown.is_requested()
+    }
 }
 
-impl Default for Supervisor { fn default() -> Self { Self::new() } }
+impl Default for Supervisor {
+    fn default() -> Self {
+        Self::new()
+    }
+}

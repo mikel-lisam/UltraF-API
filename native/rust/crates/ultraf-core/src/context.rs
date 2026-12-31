@@ -8,6 +8,9 @@ pub struct Context {
 
 impl Context {
     pub fn new(request_id: impl Into<String>) -> Self {
-        Self { request_id: Some(request_id.into()), state: State::new() }
+        Self {
+            request_id: Some(request_id.into()),
+            state: State::new(),
+        }
     }
 }

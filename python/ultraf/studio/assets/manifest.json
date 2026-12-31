@@ -4,5 +4,5 @@
   "description": "UltraF API exploration and visual testing",
   "entry": "index.html",
   "static": ["static/studio.css", "static/studio.js", "static/vendor.js"],
-  "icons": {"favicon": "favicon.svg", "logo": "logo.svg"}
+  "icons": {"favicon": "favicon.svg", "logo": "logo.svg", "brand": "ultra-f-api.png"}
 }

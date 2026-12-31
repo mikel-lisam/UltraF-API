@@ -1,5 +1,6 @@
 """Studio authentication helpers."""
 from dataclasses import dataclass
+import secrets
 from ultraf.security import User, JWT
 
 @dataclass
@@ -8,9 +9,10 @@ class StudioCredentials:
     password: str
 
 class StudioAuthenticator:
-    def __init__(self, users: dict[str, str] | None = None, signing_secret: str = "studio-development-secret") -> None:
+    def __init__(self, users: dict[str, str] | None = None, signing_secret: str | None = None) -> None:
         self.users = users or {}
-        self.tokens = JWT(signing_secret)
+        # A per-instance random secret avoids a shared, publicly known default.
+        self.tokens = JWT(signing_secret or secrets.token_urlsafe(32))
 
     def authenticate(self, username: str, password: str) -> User | None:
         import hmac

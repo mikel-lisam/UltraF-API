@@ -14,6 +14,10 @@ impl TaskRegistry {
         tasks.insert(id, next);
         next
     }
-    pub fn contains(&self, id: &str) -> bool { self.tasks.lock().expect("task registry").contains_key(id) }
-    pub fn unregister(&self, id: &str) { self.tasks.lock().expect("task registry").remove(id); }
+    pub fn contains(&self, id: &str) -> bool {
+        self.tasks.lock().expect("task registry").contains_key(id)
+    }
+    pub fn unregister(&self, id: &str) {
+        self.tasks.lock().expect("task registry").remove(id);
+    }
 }

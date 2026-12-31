@@ -7,5 +7,10 @@ pub struct Schedule {
 }
 
 impl Schedule {
-    pub fn every(interval: Duration, name: impl Into<String>) -> Self { Self { interval, name: name.into() } }
+    pub fn every(interval: Duration, name: impl Into<String>) -> Self {
+        Self {
+            interval,
+            name: name.into(),
+        }
+    }
 }

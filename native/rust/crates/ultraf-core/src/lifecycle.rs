@@ -14,10 +14,18 @@ pub struct Lifecycle {
 }
 
 impl Lifecycle {
-    pub fn new() -> Self { Self { state: LifecycleState::Created } }
-    pub fn transition(&mut self, next: LifecycleState) { self.state = next; }
+    pub fn new() -> Self {
+        Self {
+            state: LifecycleState::Created,
+        }
+    }
+    pub fn transition(&mut self, next: LifecycleState) {
+        self.state = next;
+    }
 }
 
 impl Default for LifecycleState {
-    fn default() -> Self { Self::Created }
+    fn default() -> Self {
+        Self::Created
+    }
 }

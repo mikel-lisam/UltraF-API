@@ -1,7 +1,8 @@
-"""Route collection and matching."""
+"""Route collection, registration, and matching."""
 from __future__ import annotations
 
 from .route import Route
+
 
 class Router:
     def __init__(self, prefix: str = "") -> None:
@@ -20,11 +21,13 @@ class Router:
 
     def match(self, method: str, path: str):
         path_exists = False
-        allowed = set()
+        allowed: set[str] = set()
         for route in self.routes:
             if route.regex.match(path):
                 path_exists = True
                 allowed.update(route.methods)
+                if "GET" in route.methods:
+                    allowed.add("HEAD")
             params = route.matches(method, path)
             if params is not None:
                 return route, params
@@ -36,7 +39,11 @@ class Router:
         def decorator(endpoint):
             self.add_route(path, endpoint, methods=methods, **kwargs)
             return endpoint
+
         return decorator
+
+    def api_route(self, path: str, methods=None, **kwargs):
+        return self.route(path, methods=methods, **kwargs)
 
     def get(self, path: str, methods=None, **kwargs):
         return self.route(path, methods=methods or ["GET"], **kwargs)
@@ -60,12 +67,28 @@ class Router:
         return self.route(path, methods=methods or ["HEAD"], **kwargs)
 
     def include_router(self, router: Router, prefix: str = "") -> None:
+        normalized_prefix = f"/{prefix.strip('/')}" if prefix.strip("/") else ""
+        inherited_tags = list(getattr(router, "tags", []) or [])
+        inherited_dependencies = list(getattr(router, "dependencies", []) or [])
         for route in router.routes:
-            self.add_route(prefix + route.path, route.endpoint, methods=route.methods,
-                           name=route.name, include_in_schema=route.include_in_schema)
+            metadata = dict(route.metadata)
+            metadata["tags"] = inherited_tags + route.tags
+            metadata["dependencies"] = inherited_dependencies + route.dependencies
+            self.add_route(
+                normalized_prefix + route.path,
+                route.endpoint,
+                methods=route.methods,
+                name=route.name,
+                include_in_schema=route.include_in_schema,
+                status_code=route.status_code,
+                **metadata,
+            )
 
     def url_path_for(self, name: str, **params) -> str:
         for route in self.routes:
             if route.name == name:
                 return route.url_path_for(**params)
         raise KeyError(name)
+
+
+__all__ = ["Router"]

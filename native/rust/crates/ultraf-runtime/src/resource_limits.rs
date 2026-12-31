@@ -6,5 +6,11 @@ pub struct ResourceLimits {
 }
 
 impl Default for ResourceLimits {
-    fn default() -> Self { Self { max_tasks: 1024, max_memory_bytes: 512 * 1024 * 1024, timeout_seconds: 30 } }
+    fn default() -> Self {
+        Self {
+            max_tasks: 1024,
+            max_memory_bytes: 512 * 1024 * 1024,
+            timeout_seconds: 30,
+        }
+    }
 }

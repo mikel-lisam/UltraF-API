@@ -10,7 +10,15 @@ pub struct Request {
 
 impl Request {
     pub fn new(method: impl Into<String>, path: impl Into<String>) -> Self {
-        Self { method: method.into().to_ascii_uppercase(), path: path.into(), headers: Headers::new(), body: Body::default() }
+        Self {
+            method: method.into().to_ascii_uppercase(),
+            path: path.into(),
+            headers: Headers::new(),
+            body: Body::default(),
+        }
     }
-    pub fn with_body(mut self, body: impl Into<Body>) -> Self { self.body = body.into(); self }
+    pub fn with_body(mut self, body: impl Into<Body>) -> Self {
+        self.body = body.into();
+        self
+    }
 }
