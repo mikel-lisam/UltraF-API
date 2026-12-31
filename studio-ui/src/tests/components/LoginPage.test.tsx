@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider, useAuth } from '../../features/auth/auth-context';
 import { clearAuth, getAuth, saveAuth } from '../../services/auth-service';
@@ -114,15 +114,20 @@ describe('login flow', () => {
 
     // Render the real App so the login gate logic is exercised end to end.
     const App = (await import('../../App')).default;
-    render(
-      <AuthProvider>
-        <MemoryRouter>
-          <App />
-        </MemoryRouter>
-      </AuthProvider>,
-    );
+    await act(async () => {
+      render(
+        <AuthProvider>
+          <MemoryRouter>
+            <App />
+          </MemoryRouter>
+        </AuthProvider>,
+      );
+    });
 
-    // The login form is not shown; the Studio shell renders instead.
-    expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument();
+    // Wait for the async settings check to settle, then confirm the login
+    // form is not shown and the Studio shell renders instead.
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument();
+    });
   });
 });
