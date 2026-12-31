@@ -1,0 +1,8 @@
+{
+  "name": "ultraf-studio",
+  "version": "0.1.0",
+  "description": "UltraF API exploration and visual testing",
+  "entry": "index.html",
+  "static": ["static/studio.css", "static/studio.js", "static/vendor.js"],
+  "icons": {"favicon": "favicon.svg", "logo": "logo.svg"}
+}

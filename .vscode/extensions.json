@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "astral-sh.ruff",
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "rust-lang.rust-analyzer",
+    "golang.go",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "vadimcn.vscode-lldb"
+  ]
+}

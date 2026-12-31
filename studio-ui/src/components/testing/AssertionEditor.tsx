@@ -1,0 +1,5 @@
+import type { TestAssertion } from '../../types/testing';
+
+export function AssertionEditor({ assertion, onChange, onRemove }: { assertion: TestAssertion; onChange: (assertion: TestAssertion) => void; onRemove?: () => void }) {
+  return <div className="assertion-editor"><select aria-label="Assertion type" value={assertion.type} onChange={(event) => onChange({ ...assertion, type: event.target.value as TestAssertion['type'] })}><option value="status">Status</option><option value="json">JSON</option><option value="json_path">JSON path</option><option value="header">Header</option><option value="text">Text</option></select><input aria-label="Assertion path" placeholder="Path or header" value={assertion.path ?? ''} onChange={(event) => onChange({ ...assertion, path: event.target.value })} /><input aria-label="Expected value" value={String(assertion.expected ?? '')} onChange={(event) => onChange({ ...assertion, expected: event.target.value })} />{onRemove && <button type="button" onClick={onRemove}>Remove</button>}</div>;
+}

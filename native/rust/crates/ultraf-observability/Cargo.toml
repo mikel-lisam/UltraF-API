@@ -1,0 +1,13 @@
+[package]
+name = "ultraf-observability"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "UltraF observability component"
+
+[lib]
+path = "src/lib.rs"
+
+[lints]
+workspace = true

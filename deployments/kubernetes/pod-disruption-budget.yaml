@@ -1,0 +1,10 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ultraf-api
+  namespace: ultraf
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: ultraf-api

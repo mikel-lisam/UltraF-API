@@ -1,0 +1,18 @@
+[app]
+name = "ultraf-development"
+debug = true
+host = "127.0.0.1"
+port = 8000
+workers = 1
+
+[logging]
+level = "DEBUG"
+format = "console"
+
+[security]
+allowed_origins = ["http://localhost:5173"]
+trusted_hosts = ["localhost", "127.0.0.1"]
+
+[database]
+url = "sqlite:///./development.db"
+pool_size = 2

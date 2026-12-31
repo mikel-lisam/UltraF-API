@@ -1,0 +1,5 @@
+[
+  {"name": "valid", "input": {"name": "Ada", "age": 36}, "valid": true},
+  {"name": "missing_name", "input": {"age": 36}, "valid": false},
+  {"name": "valid_default_age", "input": {"name": "Grace"}, "valid": true}
+]

@@ -1,0 +1,17 @@
+[security]
+allowed_origins = []
+allow_credentials = false
+trusted_hosts = []
+max_request_bytes = 10485760
+max_header_bytes = 65536
+rate_limit_requests = 100
+rate_limit_window_seconds = 60
+csrf_enabled = true
+secure_cookies = true
+
+[security.cors]
+allow_methods = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
+allow_headers = ["content-type", "authorization"]
+
+[security.ssrf]
+allow_private_networks = false

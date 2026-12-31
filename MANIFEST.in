@@ -1,0 +1,6 @@
+include README.md LICENSE NOTICE CHANGELOG.md
+recursive-include python/ultraf/studio/assets *
+recursive-include docs *.md
+recursive-include examples *.py *.md *.toml *.yaml *.yml Dockerfile
+recursive-include configs *.toml
+recursive-include deployments *.yaml *.yml *.toml Dockerfile* *.sh *.service

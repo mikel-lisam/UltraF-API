@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: ultraf-api
+    runtime: python
+    plan: starter
+    buildCommand: pip install -e .
+    startCommand: ultraf run --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ULTRAF_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: ULTRAF_SECRET_KEY
+        generateValue: true
+  - type: worker
+    name: ultraf-worker
+    runtime: docker
+    plan: starter
+    dockerfilePath: deployments/docker/Dockerfile.worker
+    envVars:
+      - key: ULTRAF_QUEUE_URL
+        sync: false

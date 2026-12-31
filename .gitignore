@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+coverage.xml
+
+# Native and build output
+target/
+dist/
+*.so
+*.dylib
+*.dll
+*.a
+
+# JavaScript
+node_modules/
+studio-ui/dist/
+studio-ui/playwright-report/
+studio-ui/test-results/
+*.tsbuildinfo
+
+# Environment and local files
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+benchmarks/results/*.json

@@ -1,0 +1,5 @@
+[default]
+extend-ignore-identifiers-re = ["(?i)ultraf", "(?i)serde", "(?i)asgi"]
+
+[files]
+extend-exclude = ["uv.lock", "Cargo.lock", "studio-ui/package-lock.json"]

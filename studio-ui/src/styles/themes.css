@@ -1,0 +1,9 @@
+:root, :root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: #17181c;
+  --color-surface: #24262b;
+  --color-foreground: #f1f3f4;
+  --color-muted: #b0b5bd;
+  --color-border: #4b4f58;
+}

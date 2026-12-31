@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ultraf-worker
+  namespace: ultraf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ultraf-worker
+  template:
+    metadata:
+      labels:
+        app: ultraf-worker
+    spec:
+      serviceAccountName: ultraf-api
+      containers:
+        - name: worker
+          image: ultraf-worker:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+          envFrom:
+            - configMapRef:
+                name: ultraf-config
+            - secretRef:
+                name: ultraf-secrets
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: "500m"
+              memory: 256Mi
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false

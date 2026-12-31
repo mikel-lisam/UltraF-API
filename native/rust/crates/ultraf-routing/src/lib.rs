@@ -1,0 +1,22 @@
+//! ultraf-routing — native UltraF component.
+#![forbid(unsafe_code)]
+
+pub mod router;
+pub mod route;
+pub mod route_table;
+pub mod matcher;
+pub mod path_parameters;
+pub mod route_groups;
+pub mod route_names;
+pub mod versioning;
+pub mod conflict_detection;
+
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_available() {
+        assert!(!VERSION.is_empty());
+    }
+}

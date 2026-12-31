@@ -1,0 +1,15 @@
+[logging]
+level = "INFO"
+format = "json"
+include_request_id = true
+redact_fields = ["authorization", "cookie", "password", "token", "secret"]
+
+[logging.handlers.console]
+enabled = true
+stream = "stdout"
+
+[logging.handlers.file]
+enabled = false
+path = "logs/ultraf.log"
+max_bytes = 10485760
+backup_count = 5

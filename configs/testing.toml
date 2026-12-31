@@ -1,0 +1,23 @@
+[app]
+name = "ultraf-testing"
+debug = true
+host = "127.0.0.1"
+port = 8001
+workers = 1
+
+[logging]
+level = "WARNING"
+format = "json"
+
+[security]
+allowed_origins = ["http://testserver"]
+trusted_hosts = ["testserver"]
+
+[database]
+url = "sqlite:///:memory:"
+pool_size = 1
+
+[studio]
+enabled = true
+storage_path = ":memory:"
+authentication_required = false

@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "UltraF: hello world",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/examples/hello-world/main.py",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "UltraF: pytest",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["tests/unit", "-q"],
+      "console": "integratedTerminal"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+FROM golang:1.22-alpine AS build
+WORKDIR /src
+COPY services/ultraf-worker ./services/ultraf-worker
+WORKDIR /src/services/ultraf-worker
+RUN CGO_ENABLED=0 go build -o /out/ultraf-worker ./cmd/worker
+
+FROM alpine:3.20
+RUN adduser -D -u 10001 worker
+COPY --from=build /out/ultraf-worker /usr/local/bin/ultraf-worker
+USER 10001
+EXPOSE 8081
+ENTRYPOINT ["/usr/local/bin/ultraf-worker"]

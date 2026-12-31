@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ULTRAF_ENV: production
+      DATABASE_URL: ${DATABASE_URL:-sqlite:///./production.db}
+    restart: unless-stopped

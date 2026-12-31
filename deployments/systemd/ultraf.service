@@ -1,0 +1,22 @@
+[Unit]
+Description=UltraF API server
+After=network.target
+
+[Service]
+Type=simple
+User=ultraf
+Group=ultraf
+WorkingDirectory=/opt/ultraf
+Environment=ULTRAF_ENV=production
+Environment=ULTRAF_HOST=0.0.0.0
+Environment=ULTRAF_PORT=8000
+ExecStart=/opt/ultraf/.venv/bin/ultraf run --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
