@@ -24,12 +24,24 @@ export function LoginPage() {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={onSubmit}>
-        <h1>UltraF Studio</h1>
-        <p>Sign in to manage collections, environments, and tests.</p>
+        <div className="row" style={{ justifyContent: 'center', marginBottom: '0.5rem' }}>
+          <span className="brand-mark" style={{ width: '3.5rem', height: '3.5rem' }}>
+            <img src="/logo.png" alt="UltraF" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '14px' }} />
+          </span>
+        </div>
+        <div style={{ textAlign: 'center' }}>
+          <h1>UltraF Studio</h1>
+          <p className="login-subtitle">Sign in to manage collections, environments, and tests.</p>
+        </div>
         {error ? <p className="login-error">{error}</p> : null}
         <label>
           Username
-          <input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required />
+          <input
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            autoComplete="username"
+            required
+          />
         </label>
         <label>
           Password
@@ -41,7 +53,9 @@ export function LoginPage() {
             required
           />
         </label>
-        <button type="submit" disabled={submitting}>{submitting ? 'Signing in…' : 'Sign in'}</button>
+        <button type="submit" className="primary lg" disabled={submitting}>
+          {submitting ? 'Signing in…' : 'Sign in'}
+        </button>
       </form>
     </div>
   );

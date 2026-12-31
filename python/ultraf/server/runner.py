@@ -66,7 +66,42 @@ async def run(
         lifespan="on",
     )
     server = uvicorn.Server(config)
+    _log_studio_banner(app, host, port)
     await server.serve()
+
+
+def _log_studio_banner(app: Any, host: str, port: int) -> None:
+    """Log Studio availability when the app embeds the Studio.
+
+    Studio is served at ``/studio`` on the same host and port as the
+    application.  The banner makes the access URL explicit in server logs
+    so operators and developers can find it without guessing.
+    """
+    import logging
+
+    logger = logging.getLogger("ultraf.server")
+    # Ensure the banner is visible even when the host application has not
+    # configured logging handlers (e.g. bare ``ultraf run`` invocations).
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(message)s"))
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+        logger.propagate = False
+    studio_config = getattr(app, "studio_config", None)
+    if studio_config is None:
+        # Check nested attributes (e.g. wrapped applications).
+        studio_config = getattr(getattr(app, "target_app", None), "studio_config", None)
+    if studio_config is None or not getattr(studio_config, "enabled", True):
+        return
+    display_host = "localhost" if host in ("0.0.0.0", "::", "") else host
+    logger.info(
+        "ULTRA-F Studio is available at http://%s:%d/studio",
+        display_host,
+        port,
+    )
+    if host in ("0.0.0.0", "::"):
+        logger.info("Studio is also reachable at http://0.0.0.0:%d/studio on all interfaces", port)
 
 
 def run_sync(

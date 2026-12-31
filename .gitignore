@@ -33,3 +33,6 @@ python/ultraf/studio/assets/ui/
 .DS_Store
 *.log
 benchmarks/results/*.json
+
+# Studio runtime data
+var/

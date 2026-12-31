@@ -1,6 +1,6 @@
 """HTTP route handlers for Studio."""
 from ultraf.exceptions import HTTPException
-from ultraf.responses import JSONResponse
+from ultraf.responses import JSONResponse, Response
 
 from .api import collections, environments, history, tests
 from .api import requests as saved_requests
@@ -156,6 +156,93 @@ async def logs(request):
     buffer = request.app.state.get("studio_logs")
     return JSONResponse(buffer.list() if buffer is not None else [])
 
+
+async def logs_export(request):
+    """Export captured server logs as JSON or plain text.
+
+    Developers use this to download a snapshot of recent application logs
+    for debugging, sharing, or attaching to bug reports.
+    """
+    buffer = request.app.state.get("studio_logs")
+    entries = buffer.list() if buffer is not None else []
+    format = (request.query_params.get("format") or "txt").lower()
+    if format == "json":
+        payload = {"format": "ultraf-server-logs", "version": 1, "count": len(entries), "logs": entries}
+        return JSONResponse(payload)
+    # Plain-text export: one human-readable line per record.
+    text = "\n".join(
+        f"{entry['timestamp']} {entry['level']} {entry['message']}" for entry in entries
+    )
+    return Response(
+        content=text,
+        media_type="text/plain",
+        headers={"content-disposition": "attachment; filename=\"ultraf-server-logs.txt\""},
+    )
+
 async def settings(request):
     from .api.settings import get_settings
     return JSONResponse(get_settings(request.app.state.studio_config))
+
+
+async def performance_run(request):
+    from .performance import PerformanceRunner
+    data = await _json(request)
+    runner = PerformanceRunner(request.app.state.studio_executor)
+    result = await runner.run(
+        data.get("request", data),
+        virtual_users=int(data.get("virtual_users", 10)),
+        duration=float(data.get("duration", 5.0)),
+        warmup=float(data.get("warmup", 0.0)),
+    )
+    return JSONResponse(result.to_dict())
+
+
+async def export_data(request):
+    store = request.app.state.studio_store
+    backup = request.app.state.studio_backups
+    path = backup.create("/tmp/ultraf-studio-export.json")
+    import json as _json
+    from pathlib import Path as _Path
+    payload = {
+        "format": "ultraf-studio-export",
+        "version": 1,
+        "collections": store.list_collections(),
+        "environments": store.list_environments(),
+        "requests": store.list_requests(),
+        "tests": store.list_tests(),
+    }
+    _Path(path).write_text(_json.dumps(payload, indent=2), encoding="utf-8")
+    return JSONResponse(payload)
+
+
+async def import_data(request):
+    data = await _json(request)
+    store = request.app.state.studio_store
+    created = {"collections": 0, "environments": 0, "requests": 0, "tests": 0}
+    for collection in data.get("collections", []):
+        store.save_collection(collection)
+        created["collections"] += 1
+    for environment in data.get("environments", []):
+        store.save_environment(environment)
+        created["environments"] += 1
+    for request_def in data.get("requests", []):
+        store.save_request(request_def)
+        created["requests"] += 1
+    for test in data.get("tests", []):
+        store.save_test(test)
+        created["tests"] += 1
+    return JSONResponse({"imported": created}, status_code=201)
+
+
+async def backup_create(request):
+    backup = request.app.state.studio_backups
+    path = backup.create("/tmp/ultraf-studio-backup.json")
+    return JSONResponse({"created": True, "path": path})
+
+
+async def backup_restore(request):
+    data = await _json(request)
+    backup = request.app.state.studio_backups
+    store = request.app.state.studio_store
+    backup.restore(data.get("path", "/tmp/ultraf-studio-backup.json"), store)
+    return JSONResponse({"restored": True})

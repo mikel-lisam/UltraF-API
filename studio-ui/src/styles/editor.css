@@ -1,13 +1,104 @@
-.request-editor, .response-viewer, .test-builder, .test-inspector, .test-canvas { padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); }
-.request-line, .key-value-row, .request-actions, .response-metadata, .assertion-editor, .secret-field { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .65rem 0; }
-.request-line .url-input { flex: 1; display: flex; gap: .5rem; }
+/* ==========================================================================
+   UltraF Studio — Editor / request / response / test components
+   Glass panels with pill-rounded controls.
+   ========================================================================== */
+
+.request-editor,
+.response-viewer,
+.test-builder,
+.test-inspector,
+.test-canvas {
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-glass);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+}
+
+.request-line,
+.key-value-row,
+.request-actions,
+.response-metadata,
+.assertion-editor,
+.secret-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+  margin: 0.85rem 0;
+}
+
+.request-line .url-input { flex: 1; display: flex; gap: 0.65rem; }
 .request-line input { flex: 1; min-width: 12rem; }
-.code-editor, .code-editor textarea { display: block; width: 100%; }
-.code-editor textarea { min-height: 8rem; resize: vertical; }
-.json-viewer, .response-body { overflow: auto; max-height: 32rem; padding: 1rem; border-radius: var(--radius); background: var(--color-background); white-space: pre-wrap; }
-dl > div { display: flex; gap: 1rem; margin: .35rem 0; }
+
+.code-editor,
+.code-editor textarea { display: block; width: 100%; }
+.code-editor textarea {
+  min-height: 8rem;
+  resize: vertical;
+  border-radius: var(--radius-md);
+}
+
+.json-viewer,
+.response-body {
+  overflow: auto;
+  max-height: 32rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-background-2);
+  border: 1px solid var(--color-border);
+  white-space: pre-wrap;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+dl > div { display: flex; gap: 1rem; margin: 0.4rem 0; }
 dt { font-weight: 600; min-width: 8rem; }
 dd { margin: 0; overflow-wrap: anywhere; }
-.test-node { display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin: .4rem 0; text-align: left; }
-.test-node.selected { border-color: var(--color-primary); }
-.test-results li { margin: .5rem 0; }
+
+.test-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  margin: 0.5rem 0;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-glass);
+  cursor: pointer;
+}
+.test-node:hover { border-color: var(--color-primary-ring); }
+.test-node.selected { border-color: var(--color-primary); box-shadow: var(--shadow-glow); }
+
+.test-results li { margin: 0.5rem 0; }
+
+/* Copy button pill */
+.copy-button {
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-glass-strong);
+  color: var(--color-foreground-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.copy-button:hover { color: var(--color-primary); border-color: var(--color-primary-ring); }
+
+/* Method selector pill */
+.method-selector select {
+  width: auto;
+  border-radius: var(--radius-pill);
+  padding: 0.5rem 0.85rem;
+  font-weight: 700;
+}
+
+/* Key-value rows */
+.key-value-row input,
+.key-value-row select {
+  border-radius: var(--radius-sm);
+}
