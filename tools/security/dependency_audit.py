@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Report declared dependencies and optionally run pip-audit."""
 from __future__ import annotations
+
 import argparse
 import json
 import subprocess

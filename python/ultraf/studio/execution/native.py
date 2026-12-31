@@ -1,10 +1,13 @@
 """In-process native execution against an UltraF application."""
 import json
 import time
+
 from ultraf.requests import Request
+
 from .base import BaseExecutor
-from .result import ExecutionResult
 from .policy import ExecutionPolicy
+from .result import ExecutionResult
+
 
 class NativeExecutor(BaseExecutor):
     def __init__(self, app, policy: ExecutionPolicy | None = None) -> None:

@@ -1,5 +1,6 @@
 from ultraf.observability.metrics import metrics
 
+
 def task_started(name: str) -> None:
     metrics.increment("background_tasks_started", labels={"task": name})
 

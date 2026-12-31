@@ -1,6 +1,7 @@
 """Worker process management helpers."""
 import multiprocessing
 
+
 class WorkerPool:
     def __init__(self, workers: int = 1, target=None) -> None:
         self.workers = workers
@@ -21,4 +22,9 @@ class WorkerPool:
 
     def terminate(self) -> None:
         for process in self.processes:
-            process.terminate()
+            if process.is_alive():
+                process.terminate()
+        # Reap terminated children so they do not linger as zombies.
+        for process in self.processes:
+            process.join(timeout=5)
+        self.processes = [process for process in self.processes if process.is_alive()]

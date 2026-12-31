@@ -1,11 +1,12 @@
 """JSON responses."""
 from __future__ import annotations
 
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 from ultraf.serialization import json_dumps
 
-from .response import Response, _UNSET
+from .response import _UNSET, Response
 
 
 class JSONResponse(Response):

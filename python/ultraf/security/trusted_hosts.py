@@ -13,7 +13,7 @@ def _hostname(value: str) -> str | None:
     try:
         parsed = urlsplit("//" + value)
         # Accessing port validates malformed and out-of-range ports.
-        parsed.port
+        _ = parsed.port
         if parsed.username is not None or parsed.password is not None:
             return None
         if parsed.path or parsed.query or parsed.fragment:

@@ -1,5 +1,6 @@
 from .response import Response
 
+
 class HTMLResponse(Response):
     media_type = "text/html"
 

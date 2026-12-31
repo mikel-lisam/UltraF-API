@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from typing import Any
 
+
 @dataclass
 class Parameter:
     name: str

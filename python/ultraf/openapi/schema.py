@@ -1,6 +1,7 @@
 """OpenAPI schema value objects."""
 from dataclasses import dataclass, field
 
+
 @dataclass
 class OpenAPISchema:
     openapi: str = "3.1.0"

@@ -1,6 +1,7 @@
 """Studio visual test definitions."""
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from typing import Any
+
 
 @dataclass
 class Assertion:

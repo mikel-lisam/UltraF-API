@@ -1,6 +1,7 @@
 """Test artifact serialization."""
-from pathlib import Path
 import json
+from pathlib import Path
+
 
 class TestArtifacts:
     def __init__(self, directory: str | Path = "./var/studio-test-artifacts") -> None:

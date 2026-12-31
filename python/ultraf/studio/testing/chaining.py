@@ -1,5 +1,7 @@
 """Pass extracted values into subsequent requests."""
 import re
+from typing import cast
+
 
 def interpolate(value, variables: dict):
     if isinstance(value, str):
@@ -15,4 +17,4 @@ class TestChain:
         self.variables = variables if variables is not None else {}
 
     def prepare(self, request: dict) -> dict:
-        return interpolate(request, self.variables)
+        return cast("dict", interpolate(request, self.variables))

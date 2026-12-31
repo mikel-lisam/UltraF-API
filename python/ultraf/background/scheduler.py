@@ -2,6 +2,7 @@
 import asyncio
 import inspect
 
+
 class Scheduler:
     def __init__(self) -> None:
         self._tasks: list[asyncio.Task] = []

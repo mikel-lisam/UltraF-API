@@ -17,9 +17,10 @@ if str(TEST_DIR) not in sys.path:
 from fixtures.applications import empty_app, sample_app  # noqa: F401,E402
 from fixtures.clients import async_test_client, test_client  # noqa: F401,E402
 from fixtures.databases import database  # noqa: F401,E402
+from fixtures.payloads import invalid_payload, user_payload  # noqa: F401,E402
 from fixtures.security import api_keys, jwt, rate_limiter  # noqa: F401,E402
 from fixtures.studio import studio_app, studio_client  # noqa: F401,E402
-from fixtures.payloads import invalid_payload, user_payload  # noqa: F401,E402
+
 
 @pytest.fixture
 def app():

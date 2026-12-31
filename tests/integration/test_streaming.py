@@ -1,5 +1,7 @@
 import asyncio
+
 from ultraf.responses import StreamingResponse
+
 
 def test_streaming_body():
     async def chunks():

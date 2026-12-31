@@ -1,5 +1,7 @@
 import logging
+
 from .redaction import RedactingFilter
+
 
 class LevelFilter(logging.Filter):
     def __init__(self, level: str = "INFO") -> None:

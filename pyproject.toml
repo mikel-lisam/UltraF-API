@@ -22,7 +22,6 @@ dependencies = ["uvicorn>=0.29"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5", "mypy>=1.10", "build>=1.2"]
-studio = ["fastapi>=0.110"]
 test = ["pytest>=8", "pytest-asyncio>=0.23"]
 
 [project.scripts]
@@ -53,8 +52,35 @@ line-length = 100
 target-version = "py311"
 
 [tool.ruff.lint]
-select = ["E4", "E9", "F"]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests intentionally use ``Depends(...)`` in parameter defaults; that is the
+# framework's dependency-injection marker pattern, not a function-call default.
+"tests/**" = ["S101", "B008"]
 
 [tool.mypy]
 python_version = "3.11"
+warn_return_any = true
 warn_unused_ignores = true
+disallow_untyped_defs = false
+follow_imports = "normal"
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+ignore_errors = true
+
+[tool.taplo]
+[tool.taplo.formatting]
+indent = 2
+
+[tool.taplo.formatting.reorder_keys]
+enabled = false
+
+[tool.typos]
+[tool.typos.default]
+extend-ignore-identifiers-re = ["(?i)ultraf", "(?i)serde", "(?i)asgi"]
+
+[tool.typos.files]
+extend-exclude = ["uv.lock", "Cargo.lock", "studio-ui/package-lock.json"]

@@ -2,6 +2,7 @@
 from .config import StudioConfig
 from .storage.sqlite import StudioStore
 
+
 def get_config() -> StudioConfig:
     return StudioConfig()
 

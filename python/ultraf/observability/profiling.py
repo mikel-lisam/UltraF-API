@@ -1,7 +1,8 @@
 """Optional profiling hooks."""
 import cProfile
-import pstats
 import io
+import pstats
+
 
 def profile(callable_, *args, **kwargs):
     profiler = cProfile.Profile()

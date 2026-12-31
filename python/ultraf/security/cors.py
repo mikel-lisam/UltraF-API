@@ -1,6 +1,7 @@
 """CORS policy value object."""
 from dataclasses import dataclass, field
 
+
 @dataclass
 class CORSPolicy:
     allow_origins: list[str] = field(default_factory=list)

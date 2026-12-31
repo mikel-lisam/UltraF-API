@@ -1,11 +1,12 @@
 """Declarative models with dependency-free type and constraint validation."""
 from __future__ import annotations
 
+import builtins
 import re
 import types
 from datetime import date, datetime
 from enum import Enum
-from typing import Any, ClassVar, Dict, Literal, Union, get_args, get_origin, get_type_hints
+from typing import Any, ClassVar, Literal, Union, get_args, get_origin, get_type_hints
 from uuid import UUID
 
 from ultraf.exceptions import ValidationException
@@ -29,10 +30,10 @@ def _error(location: list[Any], message: str, kind: str = "value_error") -> dict
 
 
 def _apply_constraints(value: Any, constraints: dict[str, Any], location: list[Any]) -> None:
-    for key, minimum in (("min_length", "min_length"), ("min_items", "min_items")):
+    for key in ("min_length", "min_items"):
         if key in constraints and hasattr(value, "__len__") and len(value) < constraints[key]:
             raise ValueError(f"Must contain at least {constraints[key]} items")
-    for key, maximum in (("max_length", "max_length"), ("max_items", "max_items")):
+    for key in ("max_length", "max_items"):
         if key in constraints and hasattr(value, "__len__") and len(value) > constraints[key]:
             raise ValueError(f"Must contain at most {constraints[key]} items")
     comparisons = (("ge", ">="), ("le", "<="), ("gt", ">"), ("lt", "<"))
@@ -53,13 +54,20 @@ def _apply_constraints(value: Any, constraints: dict[str, Any], location: list[A
             raise ValueError(f"Must be {operator} {expected}")
     if "multiple_of" in constraints:
         try:
+            if constraints["multiple_of"] == 0:
+                raise ValueError("multiple_of cannot be zero")
             if value % constraints["multiple_of"] != 0:
                 raise ValueError(f"Must be a multiple of {constraints['multiple_of']}")
         except TypeError as exc:
             raise ValueError("Cannot apply multiple_of constraint") from exc
     pattern = constraints.get("pattern", constraints.get("regex"))
-    if pattern is not None and not re.search(pattern, str(value)):
-        raise ValueError(f"Does not match pattern {pattern}")
+    if pattern is not None:
+        try:
+            matched = re.search(pattern, str(value))
+        except re.error as exc:
+            raise ValueError(f"Invalid pattern: {exc}") from exc
+        if not matched:
+            raise ValueError(f"Does not match pattern {pattern}")
     if "enum" in constraints and value not in constraints["enum"]:
         raise ValueError(f"Must be one of {constraints['enum']}")
     validator = constraints.get("validator")
@@ -254,7 +262,7 @@ class BaseModel:
     without making Pydantic a mandatory dependency.
     """
 
-    model_config: Dict[str, Any] = {"extra": "ignore"}
+    model_config: builtins.dict[str, Any] = {"extra": "ignore"}
 
     def __init__(self, **data: Any) -> None:
         annotations = _model_annotations(type(self))
@@ -296,21 +304,21 @@ class BaseModel:
             raise ValidationException(errors)
 
     @classmethod
-    def model_validate(cls, value: Any) -> "BaseModel":
+    def model_validate(cls, value: Any) -> BaseModel:
         if isinstance(value, cls):
             return value
         if not isinstance(value, dict):
             raise ValidationException([_error([], "Model input must be an object", "model_type")])
         return cls(**value)
 
-    def model_dump(self, **kwargs: Any) -> Dict[str, Any]:
+    def model_dump(self, **kwargs: Any) -> builtins.dict[str, Any]:
         return {
             key: _dump_value(value)
             for key, value in self.__dict__.items()
             if not key.startswith("_")
         }
 
-    def dict(self, **kwargs: Any) -> Dict[str, Any]:
+    def dict(self, **kwargs: Any) -> builtins.dict[str, Any]:
         return self.model_dump(**kwargs)
 
     def model_dump_json(self, **kwargs: Any) -> str:
@@ -320,15 +328,15 @@ class BaseModel:
         return self.model_dump_json(**kwargs)
 
     @classmethod
-    def model_json_schema(cls) -> Dict[str, Any]:
-        properties: Dict[str, Any] = {}
+    def model_json_schema(cls) -> builtins.dict[str, Any]:
+        properties: dict[str, Any] = {}
         required: list[str] = []
         for name, annotation in _model_annotations(cls).items():
             if name.startswith("_") or name == "model_config" or get_origin(annotation) is ClassVar:
                 continue
             default = getattr(cls, name, ...)
             field_info = default if isinstance(default, FieldInfo) else None
-            prop: Dict[str, Any] = {
+            prop: dict[str, Any] = {
                 "title": name.replace("_", " ").title(),
                 "type": _schema_type(annotation),
             }
@@ -336,8 +344,17 @@ class BaseModel:
                 if field_info.description:
                     prop["description"] = field_info.description
                 if field_info.example is not None:
-                    prop["example"] = field_info.example
-                prop.update(field_info.constraints)
+                    prop["example"] = _dump_value(field_info.example)
+                # Only JSON-schema-safe constraints belong in the document;
+                # callables such as ``validator`` are execution-time only and
+                # would make the OpenAPI document unserializable.
+                prop.update(
+                    {
+                        key: value
+                        for key, value in field_info.constraints.items()
+                        if not callable(value)
+                    }
+                )
                 if field_info.default is not ... and field_info.default_factory is None:
                     prop["default"] = _dump_value(field_info.default)
                 if field_info.default is ... and field_info.default_factory is None:

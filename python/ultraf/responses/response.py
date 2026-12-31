@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 import inspect
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 from ultraf.requests.headers import Headers
 from ultraf.serialization import json_dumps
@@ -32,10 +33,7 @@ class Response:
         if is_data and not isinstance(content, (bytes, str)):
             content = json_dumps(content, ensure_ascii=False).encode("utf-8")
             media_type = media_type or "application/json"
-        if isinstance(content, bytes):
-            body = content
-        else:
-            body = str(content).encode("utf-8")
+        body = content if isinstance(content, bytes) else str(content).encode("utf-8")
         self.status_code = int(status_code)
         self.headers = Headers(headers)
         if media_type is not None:

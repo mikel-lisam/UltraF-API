@@ -1,5 +1,6 @@
-from ultraf.studio.access import AccessPolicy
 from ultraf.security import User
+from ultraf.studio.access import AccessPolicy
+
 
 def test_access_policy():
     policy = AccessPolicy(authentication_required=True)

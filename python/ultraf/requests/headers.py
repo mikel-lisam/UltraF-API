@@ -1,6 +1,8 @@
 """Case-insensitive, multi-value HTTP headers."""
 from __future__ import annotations
 
+from typing import cast
+
 
 class Headers(dict):
     """A dict-compatible mapping with normalized names and repeated values."""
@@ -21,7 +23,7 @@ class Headers(dict):
             super().__setitem__(normalized, self._lists[normalized][-1])
 
     def __getitem__(self, key: str) -> str:
-        return super().__getitem__(str(key).lower())
+        return cast(str, super().__getitem__(str(key).lower()))
 
     def __setitem__(self, key: str, value: str) -> None:
         normalized = str(key).lower()

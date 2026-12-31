@@ -8,7 +8,11 @@ from .request import request_from_scope
 
 async def handle_http(app, scope: dict, receive, send) -> None:
     """Receive, validate, and dispatch one HTTP request through ``app.handle``."""
-    maximum_body = int(app.config.get("max_body_bytes", 10 * 1024 * 1024))
+    maximum_body = int(
+        app.config.get(
+            "max_request_bytes", app.config.get("max_body_bytes", 10 * 1024 * 1024)
+        )
+    )
     body = b""
     while True:
         message = await receive()

@@ -1,4 +1,5 @@
-from .injection import resolve_dependency, invoke
+from .injection import invoke, resolve_dependency
+
 
 class DependencyResolver:
     def __init__(self) -> None:

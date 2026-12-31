@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Verify wheel filenames and basic metadata."""
-from pathlib import Path
 import sys
 import zipfile
+from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
 

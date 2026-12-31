@@ -1,6 +1,7 @@
 """WSGI environ to request conversion."""
 from ultraf.requests import Request
 
+
 def request_from_environ(environ: dict, body: bytes = b"") -> Request:
     headers = {}
     for key, value in environ.items():

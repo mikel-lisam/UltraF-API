@@ -12,7 +12,8 @@ class RequestLimits:
         return True
 
     def check_headers(self, headers) -> bool:
-        size = sum(len(str(k)) + len(str(v)) + 4 for k, v in dict(headers).items())
+        items = headers.raw_items() if hasattr(headers, "raw_items") else headers.items()
+        size = sum(len(str(k)) + len(str(v)) + 4 for k, v in items)
         if size > self.max_header_bytes:
             from ultraf.exceptions import HTTPException
             raise HTTPException(431, "Request headers too large")

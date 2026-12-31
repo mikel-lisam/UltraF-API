@@ -1,6 +1,7 @@
 """OAuth2 configuration value objects."""
 from dataclasses import dataclass, field
 
+
 @dataclass
 class OAuth2Settings:
     client_id: str

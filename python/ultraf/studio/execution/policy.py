@@ -1,6 +1,8 @@
 """Execution security policy."""
 from dataclasses import dataclass, field
+
 from .allowlist import Allowlist
+
 
 @dataclass
 class ExecutionPolicy:

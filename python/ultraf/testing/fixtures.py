@@ -4,6 +4,7 @@ def app_fixture(app):
     return pytest.fixture(lambda: app)
 
 def client_fixture(app):
-    from .client import Client
     import pytest
+
+    from .client import Client
     return pytest.fixture(lambda: Client(app))

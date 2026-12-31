@@ -1,6 +1,7 @@
 """Independent test case normalization."""
 from .definitions import TestCase
 
+
 def independent_test(test: dict | TestCase) -> TestCase:
     if isinstance(test, TestCase):
         return test

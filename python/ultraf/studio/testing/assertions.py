@@ -18,7 +18,8 @@ def _get_path(value, path: str):
 
 def evaluate(assertion: dict | object, response) -> bool:
     if not isinstance(assertion, dict):
-        assertion = getattr(assertion, "to_dict")()
+        converter = getattr(assertion, "to_dict", None)
+        assertion = converter() if callable(converter) else {}
     kind = assertion.get("type", "status")
     expected = assertion.get("expected")
     operator = assertion.get("operator", "equals")

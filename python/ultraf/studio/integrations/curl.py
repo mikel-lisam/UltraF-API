@@ -1,6 +1,7 @@
 """Generate curl commands from request definitions."""
 import shlex
 
+
 def to_curl(request: dict) -> str:
     parts = ["curl", "-X", request.get("method", "GET"), request.get("url", "/")]
     for key, value in (request.get("headers") or {}).items():

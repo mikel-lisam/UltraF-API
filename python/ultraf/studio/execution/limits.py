@@ -1,6 +1,7 @@
 """Execution resource limits."""
 from dataclasses import dataclass
 
+
 @dataclass
 class ExecutionLimits:
     max_response_bytes: int = 1024 * 1024

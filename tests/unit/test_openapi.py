@@ -52,3 +52,23 @@ def test_openapi_contains_typed_operations_and_model_schemas():
     )
     assert app.openapi() == document
     assert routes(app)[0]["summary"] == "Update an item"
+
+
+def test_openapi_schemas_are_json_serializable_with_validators():
+    import json
+
+    from ultraf import Field, Model, UltraF
+
+    class Validated(Model):
+        name: str = Field(min_length=1, validator=lambda value: len(value) < 10)
+
+    app = UltraF()
+
+    @app.post("/validated", request_model=Validated, response_model=Validated)
+    def create(body: Validated):
+        return Validated(name="x")
+
+    document = app.openapi()
+    # The validator callable must not leak into the document.
+    assert "validator" not in document["components"]["schemas"]["Validated"]["properties"]["name"]
+    json.dumps(document)  # must not raise

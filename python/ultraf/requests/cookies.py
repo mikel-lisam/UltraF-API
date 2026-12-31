@@ -1,6 +1,7 @@
 """Cookie parsing and serialization."""
 from http.cookies import SimpleCookie
 
+
 def parse_cookies(header: str | None) -> dict[str, str]:
     cookie = SimpleCookie()
     cookie.load(header or "")

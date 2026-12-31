@@ -16,7 +16,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     run = subparsers.add_parser("run", help="Run an application with a production ASGI server")
     run.add_argument("location", nargs="?", default="main:app")
-    run.add_argument("--host", default=os.getenv("ULTRAF_HOST", "0.0.0.0"))
+    run.add_argument("--host", default=os.getenv("ULTRAF_HOST", "127.0.0.1"))
     run.add_argument("--port", type=int, default=os.getenv("ULTRAF_PORT", "8000"))
     run.add_argument("--workers", type=int, default=os.getenv("ULTRAF_WORKERS", "1"))
     run.add_argument("--log-level", default=os.getenv("ULTRAF_LOG_LEVEL", "info"))

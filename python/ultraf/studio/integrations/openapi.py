@@ -1,6 +1,7 @@
 """OpenAPI import/export helpers."""
 import json
 
+
 def export_openapi(app) -> dict:
     from ...openapi import OpenAPIGenerator
     return OpenAPIGenerator(app).generate()

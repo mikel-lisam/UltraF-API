@@ -1,6 +1,7 @@
 """Terminal formatting helpers."""
 import shutil
 
+
 def width() -> int:
     return shutil.get_terminal_size((80, 20)).columns
 

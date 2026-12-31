@@ -1,4 +1,5 @@
-from ultraf.exceptions import UltraFException, HTTPException, ValidationException
+from ultraf.exceptions import HTTPException, UltraFException, ValidationException
+
 
 class StudioException(UltraFException):
     status_code = 400

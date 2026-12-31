@@ -1,5 +1,6 @@
 """Generate test definitions from requests."""
-from .definitions import TestCase, Assertion
+from .definitions import Assertion, TestCase
+
 
 def generate_test(request: dict, name: str | None = None) -> TestCase:
     return TestCase(name or f"{request.get('method', 'GET')} {request.get('url', '/')}", request,

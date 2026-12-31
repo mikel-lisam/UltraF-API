@@ -1,5 +1,7 @@
 import logging
+
 from ultraf.logging import JsonFormatter, redact
+
 
 def test_redaction():
     assert redact({"password": "secret", "name": "Ada"}) == {"password": "[REDACTED]", "name": "Ada"}

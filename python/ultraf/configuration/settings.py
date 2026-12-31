@@ -23,6 +23,11 @@ class Settings:
     environment: str = "development"
     secure_cookies: bool = True
     csrf_enabled: bool = True
+    rate_limit_requests: int = 0
+    rate_limit_window_seconds: int = 60
+    max_request_bytes: int = 10 * 1024 * 1024
+    max_header_bytes: int = 64 * 1024
+    allow_private_networks: bool = False
 
     @classmethod
     def environment_values(cls) -> dict[str, Any]:
@@ -54,7 +59,7 @@ class Settings:
         return values
 
     @classmethod
-    def from_env(cls, **overrides) -> "Settings":
+    def from_env(cls, **overrides) -> Settings:
         values = cls.environment_values()
         values.update(overrides)
         return cls(**values)

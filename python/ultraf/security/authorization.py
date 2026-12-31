@@ -1,6 +1,7 @@
 """Authorization policies."""
 from .authentication import User
 
+
 class AuthorizationPolicy:
     def __init__(self, required_roles=None, required_permissions=None) -> None:
         self.required_roles = set(required_roles or [])

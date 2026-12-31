@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 
+
 def work(value):
     return value * value
 

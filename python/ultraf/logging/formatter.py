@@ -1,7 +1,9 @@
 """Console and JSON log formatters."""
 import json
 import logging
+
 from .redaction import redact
+
 
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:

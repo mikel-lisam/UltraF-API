@@ -19,6 +19,11 @@ class MiddlewareManager:
         self._middlewares.append((middleware, args, kwargs))
         return middleware
 
+    @property
+    def middlewares(self) -> list[tuple[object, tuple, dict]]:
+        """The registered middleware entries ``(middleware, args, kwargs)``."""
+        return list(self._middlewares)
+
     def __call__(self, function=None, **kwargs):
         """Allow ``@app.middleware`` and ``@app.middleware()``."""
         def decorator(endpoint):
@@ -31,18 +36,47 @@ class MiddlewareManager:
         return self.wrap_with(endpoint, self._middlewares)
 
     @staticmethod
+    def _instantiate(middleware, args, kwargs, handler):
+        """Instantiate a middleware entry without masking real TypeErrors.
+
+        Handler-style classes (``class M: def __init__(self, handler)``) are
+        constructed with the next handler.  Factory-style classes and
+        instances are constructed with their declared arguments.  The choice
+        is made from the signature instead of by catching ``TypeError`` from
+        the constructor, which would also hide genuine construction errors.
+        """
+        if not inspect.isclass(middleware):
+            if args or kwargs:
+                return middleware(*args, **kwargs)
+            return middleware
+        try:
+            signature = inspect.signature(middleware.__init__)
+            positional = [
+                parameter
+                for parameter in signature.parameters.values()
+                if parameter.kind
+                in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+            ]
+        except (TypeError, ValueError):
+            positional = []
+        handler_style = (
+            not args
+            and not kwargs
+            and len(positional) == 2
+            and positional[0].name == "self"
+            and positional[1].default is inspect.Parameter.empty
+        )
+        if handler_style:
+            return middleware(handler)
+        if args or kwargs:
+            return middleware(*args, **kwargs)
+        return middleware()
+
+    @staticmethod
     def wrap_with(endpoint, middlewares):
         handler = endpoint
         for middleware, args, kwargs in reversed(middlewares):
-            if inspect.isclass(middleware):
-                try:
-                    instance = middleware(*args, **kwargs)
-                except TypeError:
-                    instance = middleware(handler)
-            elif args or kwargs:
-                instance = middleware(*args, **kwargs)
-            else:
-                instance = middleware
+            instance = MiddlewareManager._instantiate(middleware, args, kwargs, handler)
             previous = handler
 
             async def wrapped(request, _instance=instance, _next=previous):

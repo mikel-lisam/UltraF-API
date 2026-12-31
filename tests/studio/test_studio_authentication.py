@@ -1,5 +1,6 @@
 from ultraf.studio.authentication import StudioAuthenticator
 
+
 def test_authenticator():
     auth = StudioAuthenticator({"ada": "password"})
     user = auth.authenticate("ada", "password")

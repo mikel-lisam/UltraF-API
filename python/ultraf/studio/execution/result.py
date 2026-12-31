@@ -1,6 +1,7 @@
 """Execution result value object."""
-from dataclasses import dataclass, field
 import json
+from dataclasses import dataclass, field
+
 
 @dataclass
 class ExecutionResult:

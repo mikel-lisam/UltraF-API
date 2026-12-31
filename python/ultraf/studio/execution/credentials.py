@@ -1,6 +1,7 @@
 """Credential redaction and forwarding policy."""
 from dataclasses import dataclass
 
+
 @dataclass
 class CredentialPolicy:
     allow_authorization: bool = False

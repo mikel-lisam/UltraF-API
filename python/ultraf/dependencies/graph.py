@@ -1,6 +1,8 @@
 """Dependency graph inspection."""
 import inspect
+
 from .injection import Depends
+
 
 class DependencyGraph:
     def __init__(self, root) -> None:

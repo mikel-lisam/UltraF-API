@@ -1,6 +1,7 @@
 """Integrity checksums for stored artifacts."""
 import hashlib
 
+
 def checksum(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 

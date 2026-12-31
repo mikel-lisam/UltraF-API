@@ -1,6 +1,7 @@
 """Dead-letter queue for failed jobs."""
 from collections import deque
 
+
 class DeadLetterQueue:
     def __init__(self, maxsize: int = 1000) -> None:
         self.items: deque[dict] = deque(maxlen=maxsize)

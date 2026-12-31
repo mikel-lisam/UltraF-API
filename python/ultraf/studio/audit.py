@@ -1,4 +1,5 @@
-from ultraf.security.audit import AuditLog, AuditEvent
+from ultraf.security.audit import AuditEvent, AuditLog
+
 
 class StudioAuditLog(AuditLog):
     pass

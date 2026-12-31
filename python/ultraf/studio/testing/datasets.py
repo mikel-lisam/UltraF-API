@@ -3,6 +3,7 @@ import csv
 import json
 from pathlib import Path
 
+
 class Dataset:
     def __init__(self, rows: list[dict]) -> None:
         self.rows = rows

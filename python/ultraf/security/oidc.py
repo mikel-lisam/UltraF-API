@@ -1,6 +1,8 @@
 """OpenID Connect configuration and ID token claims."""
 from dataclasses import dataclass
+
 from .jwt import JWT
+
 
 @dataclass
 class OIDCSettings:

@@ -1,6 +1,7 @@
 """Execution destination allowlist."""
 from urllib.parse import urlsplit
 
+
 class Allowlist:
     def __init__(self, allowed_hosts=None, allowed_origins=None) -> None:
         self.allowed_hosts = set(allowed_hosts or [])

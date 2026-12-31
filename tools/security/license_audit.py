@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit the project license and declared dependency license fields."""
-from pathlib import Path
 import json
+from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
 

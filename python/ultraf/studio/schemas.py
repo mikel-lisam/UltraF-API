@@ -1,6 +1,7 @@
 """Studio API data schemas."""
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from typing import Any
+
 
 @dataclass
 class RequestDefinition:

@@ -1,6 +1,8 @@
 """Application logger factory."""
 import logging
+
 from .formatter import ConsoleFormatter, JsonFormatter
+
 
 def get_logger(name: str = "ultraf", level: str = "INFO", json_format: bool = False) -> logging.Logger:
     logger = logging.getLogger(name)

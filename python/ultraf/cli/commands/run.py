@@ -8,8 +8,8 @@ def run(
     workers: int = 1,
     log_level: str = "info",
 ) -> None:
-    from ..diagnostics import load_app
     from ...server import run_sync
+    from ..diagnostics import load_app
 
     # Multi-worker and reload modes import the application in each child.
     app = None if workers > 1 else load_app(location)

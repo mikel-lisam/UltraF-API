@@ -1,5 +1,6 @@
 from ultraf.routing import Router
 
+
 def test_path_parameters_and_methods():
     router = Router()
     @router.get("/users/{user_id:int}")

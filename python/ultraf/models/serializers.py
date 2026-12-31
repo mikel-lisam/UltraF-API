@@ -1,5 +1,6 @@
 import json
 
+
 def serialize(value):
     if hasattr(value, "model_dump"):
         return value.model_dump()

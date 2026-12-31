@@ -1,6 +1,7 @@
 """Studio settings operations."""
 from ..config import StudioConfig
 
+
 def get_settings(config: StudioConfig | None = None) -> dict:
     config = config or StudioConfig()
     return {"enabled": config.enabled, "authentication_required": config.authentication_required,

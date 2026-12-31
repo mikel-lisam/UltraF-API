@@ -1,13 +1,18 @@
 """HTTP request object used by routes and test clients."""
 from collections.abc import Iterable, Mapping
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlsplit
-from .headers import Headers
+
 from .cookies import parse_cookies
-from .query import QueryParams
 from .forms import parse_form
+from .headers import Headers
+from .query import QueryParams
+
 
 class Request:
+    # Set by the test client to propagate genuinely unhandled exceptions.
+    _raise_server_exceptions: bool = False
+
     def __init__(self, method: str = "GET", url: str = "/", headers: Mapping | Iterable[tuple[str, str]] | None = None,
                  body: bytes | str | None = b"", query_params=None, path_params: dict | None = None,
                  client=None, state: dict | None = None) -> None:
@@ -32,11 +37,11 @@ class Request:
 
     @property
     def host(self) -> str:
-        return self.headers.get("host", urlsplit(self.url).netloc or "testserver")
+        return cast(str, self.headers.get("host", urlsplit(self.url).netloc or "testserver"))
 
     @property
     def scheme(self) -> str:
-        return self.headers.get("x-forwarded-proto", urlsplit(self.url).scheme or "http")
+        return cast(str, self.headers.get("x-forwarded-proto", urlsplit(self.url).scheme or "http"))
 
     async def body(self) -> bytes:
         return self._body

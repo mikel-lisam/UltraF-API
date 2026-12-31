@@ -1,6 +1,7 @@
 """Studio file attachment storage."""
-from pathlib import Path
 import uuid
+from pathlib import Path
+
 
 class FileStorage:
     def __init__(self, directory: str | Path = "./var/studio-files") -> None:

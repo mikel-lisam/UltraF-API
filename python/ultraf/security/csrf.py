@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import secrets
 
+
 class CSRFManager:
     def __init__(self, secret: str) -> None:
         self.secret = secret.encode()

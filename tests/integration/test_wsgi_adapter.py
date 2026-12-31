@@ -1,6 +1,8 @@
 from io import BytesIO
+
 from ultraf import Application
 from ultraf.interfaces.wsgi import WSGIAdapter
+
 
 def test_wsgi_adapter():
     app = Application()

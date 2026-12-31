@@ -1,5 +1,7 @@
 import asyncio
+
 from ultraf.database import Engine
+
 
 async def operation():
     connection = Engine("sqlite:///:memory:").connect()

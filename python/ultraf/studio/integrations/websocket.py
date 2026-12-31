@@ -1,6 +1,7 @@
 """WebSocket message conversion helpers."""
 import json
 
+
 def encode_message(message) -> str:
     return message if isinstance(message, str) else json.dumps(message)
 

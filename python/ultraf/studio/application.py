@@ -1,11 +1,21 @@
 """Studio application factory and route registration."""
+import logging
+
+from ultraf._version import __version__ as _package_version
 from ultraf.application import Application
-from .config import StudioConfig
-from .storage import StudioStore
-from .execution import NativeExecutor, ExecutionPolicy
-from .authentication import StudioAuthenticator
-from .origin_policy import OriginPolicy
+from ultraf.responses import JSONResponse
+from ultraf.security.csrf import CSRFManager
+
 from . import routes
+from .authentication import StudioAuthenticator
+from .config import StudioConfig
+from .execution import ExecutionPolicy, NativeExecutor
+from .logs import LogBuffer
+from .origin_policy import OriginPolicy
+from .storage import StudioStore
+
+_STATE_CHANGING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
 
 class StudioApplication(Application):
     def __init__(self, target_app: Application | None = None, config: StudioConfig | None = None,
@@ -15,7 +25,11 @@ class StudioApplication(Application):
         self.studio_config = config or StudioConfig()
         self.authenticator = authenticator
         self.origin_policy = OriginPolicy(self.studio_config.allowed_origins)
-        self.store = store or StudioStore(self.studio_config.storage_path)
+        self.store = store or StudioStore(
+            self.studio_config.storage_path,
+            max_history=self.studio_config.max_history,
+        )
+        self.csrf = CSRFManager(self.studio_config.secret_key)
         self.executor = NativeExecutor(self.target_app, ExecutionPolicy(
             max_response_bytes=self.studio_config.max_response_bytes,
             timeout_seconds=self.studio_config.max_execution_seconds,
@@ -23,10 +37,16 @@ class StudioApplication(Application):
             native_enabled=self.studio_config.native_execution_enabled,
             allowed_origins=self.studio_config.allowed_origins,
         ))
-        super().__init__(title="UltraF Studio", version="0.1.0", debug=False)
+        super().__init__(title="UltraF Studio", version=_package_version, debug=False)
+        # Capture framework log records for the Studio logs view.
+        self.log_buffer = LogBuffer()
+        self.log_buffer.setLevel(logging.INFO)
+        logging.getLogger("ultraf").addHandler(self.log_buffer)
         self.state.studio_store = self.store
         self.state.studio_executor = self.executor
         self.state.studio_config = self.studio_config
+        self.state.studio_csrf = self.csrf
+        self.state.studio_logs = self.log_buffer
         self.target_app.state.studio_store = self.store
         self.middleware.add(self._security_middleware)
         self._register_routes()
@@ -40,17 +60,26 @@ class StudioApplication(Application):
             token = (request.headers.get("authorization") or "").removeprefix("Bearer ")
             payload = self.authenticator.verify_token(token) if self.authenticator and token else None
             if payload is None:
-                from ultraf.responses import JSONResponse
-
                 return JSONResponse({"detail": "Studio authentication required"}, status_code=401)
             request.state["studio_user"] = payload
         origin = request.headers.get("origin")
         if origin:
             same_origin = origin == f"{request.scheme}://{request.host}"
             if not same_origin and not self.origin_policy.allows(origin):
-                from ultraf.responses import JSONResponse
-
                 return JSONResponse({"detail": "Origin is not allowed"}, status_code=403)
+        # CSRF protection guards state-changing routes while an authenticated
+        # session exists.  The double-submit token is signed with the Studio
+        # secret and bound to the authenticated session id.
+        if (
+            self.studio_config.csrf_enabled
+            and self.studio_config.authentication_required
+            and not (public_path or public_route)
+            and request.method.upper() in _STATE_CHANGING_METHODS
+        ):
+            session_id = str(request.state.get("studio_user", {}).get("sub", ""))
+            provided = request.headers.get("x-csrf-token") or ""
+            if not session_id or not self.csrf.validate(session_id, provided):
+                return JSONResponse({"detail": "CSRF token invalid or missing"}, status_code=403)
         return await call_next(request)
 
     def _register_routes(self) -> None:
@@ -95,10 +124,13 @@ class StudioApplication(Application):
         return await super().handle(request)
 
     async def close(self) -> None:
+        logging.getLogger("ultraf").removeHandler(self.log_buffer)
         self.store.close()
+
 
 def create_studio_app(target_app: Application | None = None, config: StudioConfig | None = None,
                       authenticator: StudioAuthenticator | None = None, **kwargs) -> StudioApplication:
     return StudioApplication(target_app=target_app, config=config, authenticator=authenticator, **kwargs)
+
 
 __all__ = ["StudioApplication", "create_studio_app"]
