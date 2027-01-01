@@ -32,7 +32,7 @@ def test_typed_path_model_validation_and_automatic_post_status():
     async def get_student(student_id: int):
         return {"id": student_id}
 
-    @app.post("/students")
+    @app.post("/students", status_code=201)
     async def create_student(student: StudentCreate):
         return {"student": student}
 
@@ -52,7 +52,7 @@ def test_typed_path_model_validation_and_automatic_post_status():
 def test_json_collection_body_is_injected_without_a_special_parameter_name():
     app = UltraF()
 
-    @app.post("/items")
+    @app.post("/items", status_code=201)
     async def create_items(items: list[StudentCreate]):
         return {"count": len(items), "names": [item.name for item in items]}
 

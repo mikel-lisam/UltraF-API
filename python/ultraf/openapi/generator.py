@@ -131,6 +131,7 @@ class OpenAPIGenerator:
                 ]
                 request_model = route.request_model
                 request_schema = None
+                body_required = True
                 for parameter in parameters:
                     if parameter.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
                         continue
@@ -144,9 +145,13 @@ class OpenAPIGenerator:
                         continue
                     if name in {"body", "data", "payload"}:
                         request_schema = _annotation_schema(annotation)
+                        if parameter.default is not inspect.Parameter.empty:
+                            body_required = False
                         continue
                     if _is_model(annotation):
                         request_model = annotation
+                        if parameter.default is not inspect.Parameter.empty:
+                            body_required = False
                         continue
                     operation_parameters.append(
                         {
@@ -162,7 +167,7 @@ class OpenAPIGenerator:
                     request_schema = _model_schema(request_model, schemas)
                 if request_schema is not None:
                     operation["requestBody"] = {
-                        "required": True,
+                        "required": body_required,
                         "content": {"application/json": {"schema": request_schema}},
                     }
                 response_model = route.response_model

@@ -11,4 +11,5 @@ def request_from_environ(environ: dict, body: bytes = b"") -> Request:
         headers["content-type"] = environ["CONTENT_TYPE"]
     path = environ.get("PATH_INFO", "/")
     query = environ.get("QUERY_STRING", "")
-    return Request(environ.get("REQUEST_METHOD", "GET"), path + (("?" + query) if query else ""), headers=headers, body=body)
+    client = environ.get("REMOTE_ADDR")
+    return Request(environ.get("REQUEST_METHOD", "GET"), path + (("?" + query) if query else ""), headers=headers, body=body, client=client)

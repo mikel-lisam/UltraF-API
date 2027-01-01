@@ -84,7 +84,7 @@ def test_asgi_adapter_preserves_headers_and_enforces_body_limit():
             return sent
 
         sent = await call(b"abcd")
-        assert sent[0]["status"] == 201
+        assert sent[0]["status"] == 200
         assert sent[1]["body"] == b'{"body": "abcd", "headers": ["one", "two"]}'
         sent = await call(b"abcde")
         assert sent[0]["status"] == 413

@@ -3,6 +3,8 @@ import asyncio
 import threading
 from http import HTTPStatus
 
+from ultraf.responses import JSONResponse
+
 from .request import request_from_environ
 from .response import response_to_wsgi
 
@@ -54,6 +56,15 @@ class WSGIAdapter:
             length = int(environ.get("CONTENT_LENGTH") or 0)
         except ValueError:
             length = 0
+        # Enforce the same request-body limit as the ASGI adapter so a WSGI
+        # deployment is not exposed to unbounded memory consumption.
+        maximum_body = int(
+            getattr(self.app, "config", {}).get("max_request_bytes", 10 * 1024 * 1024)
+        )
+        if length > maximum_body:
+            response = JSONResponse({"detail": "Request body too large"}, status_code=413)
+            start_response(f"413 {HTTPStatus(413).phrase}", [("Content-Type", "application/json")])
+            return [response.body]
         body = environ["wsgi.input"].read(length) if length else b""
         request = request_from_environ(environ, body)
         loop = self._ensure_loop()
