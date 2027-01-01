@@ -24,11 +24,17 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if not (UI / "package.json").is_file():
         parser.error("studio-ui/package.json is missing")
+    # Resolve npm to its full path. On Windows npm is a .cmd shim that
+    # subprocess cannot find by bare name (WinError 2); shutil.which handles
+    # the PATHEXT resolution so the build works on all platforms.
+    npm = shutil.which("npm")
+    if npm is None:
+        parser.error("npm is not installed or not on PATH")
     if not args.skip_install:
-        subprocess.run(["npm", "ci"], cwd=UI, check=True)
+        subprocess.run([npm, "ci"], cwd=UI, check=True)
     environment = dict(os.environ)
     environment["ULTRAF_STUDIO_BASE"] = "/studio/"
-    subprocess.run(["npm", "run", "build"], cwd=UI, env=environment, check=True)
+    subprocess.run([npm, "run", "build"], cwd=UI, env=environment, check=True)
     if STAGED.exists():
         shutil.rmtree(STAGED)
     shutil.copytree(UI / "dist", STAGED)
