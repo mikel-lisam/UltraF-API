@@ -12,6 +12,11 @@ Welcome to **UltraF** — a typed Python web framework with a native Rust runtim
 background worker, and the bundled **UltraF Studio** API engineering platform. This guide takes
 you from zero to a running application, and points you to the deeper guides for every feature.
 
+> [!IMPORTANT]
+> **Beta testing mode.** UltraF is currently in **beta**. The API is feature-complete and stable
+> for day-to-day use, but may undergo breaking changes as the framework matures toward a stable
+> release.
+
 ## Table of Contents
 
 - [What is UltraF?](#what-is-ultraF)
