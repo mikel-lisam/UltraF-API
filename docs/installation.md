@@ -62,7 +62,7 @@ source .venv/bin/activate
 Install the core framework:
 
 ```bash
-pip install ultraf
+pip install ultraf-api
 ```
 
 ### With optional extras
@@ -71,10 +71,10 @@ Install UltraF with common extras in one command:
 
 ```bash
 # Core + database drivers + authentication
-pip install "ultraf[database,auth]"
+pip install "ultraf-api[database,auth]"
 
 # Core + all common extras
-pip install "ultraf[full]"
+pip install "ultraf-api[full]"
 ```
 
 ### Specific extras
@@ -129,42 +129,42 @@ If you use the database module, install a driver:
 
 ```bash
 # SQLite (built-in, no extra install needed)
-pip install ultraf
+pip install ultraf-api
 
 # PostgreSQL
-pip install ultraf psycopg2-binary
+pip install ultraf-api psycopg2-binary
 
 # MySQL
-pip install ultraf pymysql
+pip install ultraf-api pymysql
 ```
 
 ### Authentication
 
 ```bash
 # JWT support
-pip install ultraf pyjwt
+pip install ultraf-api pyjwt
 
 # OAuth2 / OIDC
-pip install ultraf python-jose
+pip install ultraf-api python-jose
 ```
 
 ### Redis
 
 ```bash
-pip install ultraf redis
+pip install ultraf-api redis
 ```
 
 ### Background task processing
 
 ```bash
 # For distributed task queues
-pip install ultraf redis
+pip install ultraf-api redis
 ```
 
 ### Testing
 
 ```bash
-pip install ultraf pytest pytest-asyncio httpx
+pip install ultraf-api pytest pytest-asyncio httpx
 ```
 
 ## Development Setup
@@ -286,7 +286,7 @@ activated and UltraF is installed:
 
 ```bash
 source .venv/bin/activate
-pip install ultraf
+pip install ultraf-api
 ```
 
 ### Python version too old
@@ -329,7 +329,7 @@ pip install -r requirements.txt
 ## Summary
 
 - **Prerequisites**: Python 3.10+ and a virtual environment
-- **Install**: `pip install ultraf`, or use the CLI to scaffold a project with `ultraf create`
+- **Install**: `pip install ultraf-api`, or use the CLI to scaffold a project with `ultraf create`
 - **Optional extras**: install `[database]`, `[auth]`, `[redis]` as needed
 - **Development**: clone from source, install in editable mode, install dev tools
 - **Verify**: run `ultraf doctor` and `ultraf dev` to confirm everything works
