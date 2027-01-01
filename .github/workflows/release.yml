@@ -99,4 +99,10 @@ jobs:
         # A Trusted Publisher for this repo/workflow must be configured in
         # PyPI first (Project → Management → Trusted Publishers), otherwise
         # this step fails loudly. GitHub Release above is unaffected.
+        # Attestations disabled: Sigstore attestation generation requires
+        # reaching external Sigstore services and was failing before the
+        # upload completed. Attestations are optional; the package still
+        # publishes securely via OIDC trusted publishing.
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          attestations: false
