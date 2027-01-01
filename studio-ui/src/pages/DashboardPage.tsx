@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom';
 import { useCollections } from '../hooks/useCollections';
 import { useEnvironments } from '../hooks/useEnvironments';
 import { useTests } from '../hooks/useTests';
+import { useRoutes } from '../hooks/useRoutes';
 
 export function DashboardPage() {
   const collections = useCollections();
   const environments = useEnvironments();
   const tests = useTests();
+  const routes = useRoutes();
 
   const quickLinks = [
     { to: '/explorer', title: 'API Explorer', icon: '⌘', desc: 'Discover endpoints, inspect schemas, and explore your API surface.' },
@@ -25,7 +27,7 @@ export function DashboardPage() {
         <div className="page-header-row">
           <div>
             <h1>Dashboard</h1>
-            <p>A unified workspace for exploring, testing, and managing your UltraF APIs.</p>
+            <p>A unified workspace for exploring, testing, and managing your APIs.</p>
           </div>
           <Link to="/client" className="btn primary">New request</Link>
         </div>
@@ -45,8 +47,8 @@ export function DashboardPage() {
           <div className="stat-label">Tests</div>
         </div>
         <div className="stat-tile">
-          <div className="stat-value">UltraF</div>
-          <div className="stat-label">Framework</div>
+          <div className="stat-value">{routes.routes.length}</div>
+          <div className="stat-label">Routes</div>
         </div>
       </div>
 

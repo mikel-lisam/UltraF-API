@@ -21,7 +21,9 @@ const NAV_COMMANDS: Command[] = [
   { id: 'nav-observatory', label: 'Go to Observatory', section: 'Navigation', run: () => {} },
   { id: 'nav-routes', label: 'Go to Routes', section: 'Navigation', run: () => {} },
   { id: 'nav-schemas', label: 'Go to Schemas', section: 'Navigation', run: () => {} },
-  { id: 'nav-history', label: 'Go to History', section: 'Navigation', run: () => {} },
+  { id: 'nav-runs', label: 'Go to Runs & Reports', section: 'Navigation', run: () => {} },
+  { id: 'nav-activity', label: 'Go to Activity', section: 'Navigation', run: () => {} },
+  { id: 'nav-logs', label: 'Go to Logs', section: 'Navigation', run: () => {} },
   { id: 'nav-settings', label: 'Go to Settings', section: 'Navigation', run: () => {} },
 ];
 

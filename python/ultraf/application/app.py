@@ -27,7 +27,7 @@ class Application:
         debug: bool = False,
         title: str = "UltraF",
         name: str | None = None,
-        version: str = "0.1.1",
+        version: str = "1.0.0",
         description: str | None = None,
         routes=None,
         middleware=None,

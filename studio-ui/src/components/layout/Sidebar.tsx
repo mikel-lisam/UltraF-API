@@ -13,54 +13,74 @@ const links: { to: string; label: string; icon: string; end?: boolean }[] = [
   { to: '/observatory', label: 'Observatory', icon: '◉' },
   { to: '/routes', label: 'Routes', icon: '↦' },
   { to: '/schemas', label: 'Schemas', icon: '{ }' },
-  { to: '/runs', label: 'Runs', icon: '↻' },
-  { to: '/reports', label: 'Reports', icon: '▤' },
-  { to: '/websocket', label: 'WebSocket', icon: '∞' },
+  { to: '/runs', label: 'Runs & Reports', icon: '↻' },
   { to: '/activity', label: 'Activity', icon: '≡' },
   { to: '/logs', label: 'Logs', icon: '≣' },
-  { to: '/history', label: 'History', icon: '◷' },
   { to: '/settings', label: 'Settings', icon: '⚒' },
 ];
 
 interface SidebarProps {
   onOpenPalette?: () => void;
   onToggleActivity?: () => void;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
 }
 
-export function Sidebar({ onOpenPalette, onToggleActivity }: SidebarProps) {
+export function Sidebar({ onOpenPalette, onToggleActivity, collapsed, onToggleCollapse }: SidebarProps) {
   return (
-    <aside className="sidebar" aria-label="Main navigation">
+    <aside className={`sidebar ${collapsed ? 'sidebar-collapsed' : ''}`} aria-label="Main navigation">
       <div className="brand">
         <span className="brand-mark">
-          <img src="/logo-mark.png" alt="UltraF" />
+          <img src="/logo-mark.png" alt="Studio" />
         </span>
-        <span className="brand-name">
-          Ultra<span>F</span>
-        </span>
+        {!collapsed && (
+          <button
+            className="collapse-btn"
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar"
+          >
+            ⟨
+          </button>
+        )}
+        {collapsed && (
+          <button
+            className="collapse-btn"
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+          >
+            ⟩
+          </button>
+        )}
       </div>
       <nav>
         <ul>
           {links.map((link) => (
             <li key={link.to}>
-              <NavLink to={link.to} end={link.end}>
+              <NavLink to={link.to} end={link.end} title={link.label}>
                 <span className="nav-icon" aria-hidden>{link.icon}</span>
-                {link.label}
+                {!collapsed && <span className="nav-label">{link.label}</span>}
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
-      <div className="sidebar-footer">
-        <button className="ghost sm" type="button" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={onOpenPalette}>
-          ⌘ Command palette
-        </button>
-        {onToggleActivity && (
-          <button className="ghost sm" type="button" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={onToggleActivity}>
-            ≡ Activity
+      {!collapsed && (
+        <div className="sidebar-footer">
+          <button className="ghost sm" type="button" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={onOpenPalette}>
+            ⌘ Command palette
           </button>
-        )}
-        <span style={{ marginTop: '0.4rem', display: 'block' }}>UltraF Studio · v0.1</span>
-      </div>
+          {onToggleActivity && (
+            <button className="ghost sm" type="button" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={onToggleActivity}>
+              ≡ Activity
+            </button>
+          )}
+          <span className="studio-tag">Studio · v0.1</span>
+        </div>
+      )}
     </aside>
   );
 }

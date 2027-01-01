@@ -15,13 +15,39 @@ interface StudioSettings {
   max_response_bytes?: number;
 }
 
-function Toggle({ label, value }: { label: string; value: boolean }) {
+const STORAGE_KEY = 'ultraf-studio-settings';
+
+function loadLocal(): Partial<StudioSettings> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) as Partial<StudioSettings> : {};
+  } catch {
+    return {};
+  }
+}
+
+function ToggleSwitch({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: boolean;
+  onChange: (next: boolean) => void;
+}) {
   return (
-    <div className="row" style={{ justifyContent: 'space-between' }}>
-      <span>{label}</span>
-      <span className={`status-badge ${value ? 'success' : 'warning'}`}>
-        {value ? 'Enabled' : 'Disabled'}
-      </span>
+    <div className="toggle-row">
+      <span className="toggle-label">{label}</span>
+      <button
+        type="button"
+        className="toggle-switch"
+        role="switch"
+        aria-checked={value}
+        aria-label={label}
+        onClick={() => onChange(!value)}
+      >
+        <span className="toggle-knob" />
+      </button>
     </div>
   );
 }
@@ -62,8 +88,24 @@ export function SettingsPage() {
   };
 
   useEffect(() => {
-    apiClient.get<StudioSettings>('/settings').then(setSettings).catch(setError);
+    apiClient.get<StudioSettings>('/settings')
+      .then((remote) => setSettings({ ...remote, ...loadLocal() }))
+      .catch(setError);
   }, []);
+
+  const update = (patch: Partial<StudioSettings>) => {
+    setSettings((current) => {
+      const next = current ? { ...current, ...patch } : current;
+      if (next) localStorage.setItem(STORAGE_KEY, JSON.stringify(patch));
+      return next;
+    });
+  };
+
+  const reset = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    setSettings((current) => (current ? { ...current, enabled: true, authentication_required: false, browser_execution_enabled: true, native_execution_enabled: true } : current));
+    setBackupStatus('Settings reset to defaults');
+  };
 
   return (
     <div className="page">
@@ -77,19 +119,21 @@ export function SettingsPage() {
         <div className="col" style={{ gap: '1rem' }}>
           <section className="panel">
             <div className="panel-header"><h2>Studio</h2></div>
-            <div className="panel-body col" style={{ gap: '0.75rem' }}>
-              <Toggle label="Studio enabled" value={settings.enabled} />
-              <Toggle label="Authentication required" value={settings.authentication_required} />
-              <Toggle label="Browser execution" value={settings.browser_execution_enabled} />
-              <Toggle label="Native execution" value={settings.native_execution_enabled} />
+            <div className="panel-body">
+              <ToggleSwitch label="Studio enabled" value={settings.enabled} onChange={(v) => update({ enabled: v })} />
+              <ToggleSwitch label="Authentication required" value={settings.authentication_required} onChange={(v) => update({ authentication_required: v })} />
+              <ToggleSwitch label="Browser execution" value={settings.browser_execution_enabled} onChange={(v) => update({ browser_execution_enabled: v })} />
+              <ToggleSwitch label="Native execution" value={settings.native_execution_enabled} onChange={(v) => update({ native_execution_enabled: v })} />
               {settings.max_history != null && (
-                <div className="row" style={{ justifyContent: 'space-between' }}>
-                  <span>Max history entries</span><strong>{settings.max_history}</strong>
+                <div className="toggle-row">
+                  <span className="toggle-label">Max history entries</span>
+                  <strong>{settings.max_history}</strong>
                 </div>
               )}
               {settings.max_response_bytes != null && (
-                <div className="row" style={{ justifyContent: 'space-between' }}>
-                  <span>Max response bytes</span><strong className="text-mono">{settings.max_response_bytes}</strong>
+                <div className="toggle-row">
+                  <span className="toggle-label">Max response bytes</span>
+                  <strong className="text-mono">{settings.max_response_bytes}</strong>
                 </div>
               )}
             </div>
@@ -99,8 +143,9 @@ export function SettingsPage() {
             <div className="panel-header"><h2>Security</h2></div>
             <div className="panel-body col" style={{ gap: '0.9rem' }}>
               <SecretField label="Studio signing secret" value={secret} onChange={setSecret} />
-              <div>
-                <button className="primary" type="button" onClick={() => undefined}>Save settings</button>
+              <div className="row" style={{ gap: '0.75rem', justifyContent: 'center' }}>
+                <button className="primary" type="button" onClick={() => setBackupStatus('Settings saved locally')}>Save settings</button>
+                <button className="ghost sm" type="button" onClick={reset}>Reset to defaults</button>
               </div>
             </div>
           </section>
@@ -108,11 +153,11 @@ export function SettingsPage() {
           <section className="panel">
             <div className="panel-header"><h2>Workspace</h2></div>
             <div className="panel-body col" style={{ gap: '0.9rem' }}>
-              <label>
+              <label style={{ textAlign: 'center' }}>
                 Workspace name
                 <input defaultValue="Default workspace" />
               </label>
-              <div className="row-wrap" style={{ gap: '0.75rem', marginTop: '0.5rem' }}>
+              <div className="row-wrap" style={{ gap: '0.75rem', justifyContent: 'center', marginTop: '0.5rem' }}>
                 <button className="ghost sm" type="button" onClick={handleBackup} disabled={backupBusy}>
                   {backupBusy ? 'Creating…' : 'Create backup'}
                 </button>

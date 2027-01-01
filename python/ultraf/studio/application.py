@@ -142,6 +142,17 @@ class StudioApplication(Application):
         # Application.handle uses request.app when handlers are invoked; attach it
         # without changing the public Request API.
         request.app = self
+        # Any path that is not part of the Studio API (and not a health probe) is
+        # proxied to the wrapped target application so the underlying app's own
+        # routes keep working alongside Studio instead of returning 404.
+        path = request.path
+        if (
+            self.target_app is not None
+            and not path.startswith("/studio")
+            and path not in {"/health", "/health/live", "/health/ready"}
+        ):
+            request.app = self.target_app
+            return await self.target_app.handle(request)
         return await super().handle(request)
 
     async def close(self) -> None:

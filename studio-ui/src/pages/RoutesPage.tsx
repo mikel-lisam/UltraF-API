@@ -29,7 +29,7 @@ export function RoutesPage() {
     <div className="page">
       <header className="page-header">
         <h1>Routes</h1>
-        <p>Registered routes discovered from your UltraF application.</p>
+        <p>Registered routes discovered from your application.</p>
       </header>
       {error ? <ErrorState error={error} /> : loading ? <LoadingState /> : routes.length ? (
         <div className="panel">

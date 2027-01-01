@@ -59,7 +59,7 @@ export function ExplorerPage() {
         <div className="page-header-row">
           <div>
             <h1>API Explorer</h1>
-            <p>Discover endpoints, inspect routes, and send requests against your UltraF application.</p>
+            <p>Discover endpoints, inspect routes, and send requests against your application.</p>
           </div>
           <div className="row" style={{ gap: '0.5rem' }}>
             <span className="connection-status">
@@ -81,7 +81,7 @@ export function ExplorerPage() {
             ) : error ? (
               <ErrorState error={error} />
             ) : routes.length === 0 ? (
-              <EmptyState title="No routes" description="Define routes on your UltraF application to see them here." />
+              <EmptyState title="No routes" description="Define routes on your application to see them here." />
             ) : (
               <div className="explorer-registry">
                 {[...groups.entries()].map(([group, groupRoutes]) => (

@@ -10,11 +10,8 @@ import { PerformancePage } from '../pages/PerformancePage';
 import { RealtimePage } from '../pages/RealtimePage';
 import { ObservatoryPage } from '../pages/ObservatoryPage';
 import { RunsPage } from '../pages/RunsPage';
-import { ReportsPage } from '../pages/ReportsPage';
-import { WebSocketPage } from '../pages/WebSocketPage';
 import { SchemasPage } from '../pages/SchemasPage';
 import { RoutesPage } from '../pages/RoutesPage';
-import { HistoryPage } from '../pages/HistoryPage';
 import { ActivityPage } from '../pages/ActivityPage';
 import { LogsPage } from '../pages/LogsPage';
 import { SettingsPage } from '../pages/SettingsPage';
@@ -33,11 +30,8 @@ export function AppRouter() {
     <Route path="/realtime" element={<RealtimePage />} />
     <Route path="/observatory" element={<ObservatoryPage />} />
     <Route path="/runs" element={<RunsPage />} />
-    <Route path="/reports" element={<ReportsPage />} />
-    <Route path="/websocket" element={<WebSocketPage />} />
     <Route path="/schemas" element={<SchemasPage />} />
     <Route path="/routes" element={<RoutesPage />} />
-    <Route path="/history" element={<HistoryPage />} />
     <Route path="/activity" element={<ActivityPage />} />
     <Route path="/logs" element={<LogsPage />} />
     <Route path="/settings" element={<SettingsPage />} />

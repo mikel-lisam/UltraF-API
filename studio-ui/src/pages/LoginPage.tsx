@@ -25,12 +25,12 @@ export function LoginPage() {
     <div className="login-page">
       <form className="login-card" onSubmit={onSubmit}>
         <div className="row" style={{ justifyContent: 'center', marginBottom: '0.5rem' }}>
-          <span className="brand-mark" style={{ width: '4rem', height: '3rem' }}>
-            <img src="/logo.png" alt="UltraF" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '14px' }} />
+          <span className="brand-mark" style={{ width: '4rem', height: '4rem' }}>
+            <img src="/logo-mark.png" alt="Studio" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           </span>
         </div>
         <div style={{ textAlign: 'center' }}>
-          <h1>UltraF Studio</h1>
+          <h1>Studio</h1>
           <p className="login-subtitle">Sign in to manage collections, environments, and tests.</p>
         </div>
         {error ? <p className="login-error">{error}</p> : null}

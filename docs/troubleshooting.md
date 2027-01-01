@@ -37,7 +37,7 @@ source .venv/bin/activate
 # Install UltraF
 pip install -e .          # From a source checkout
 # or
-pip install ultraf        # From PyPI
+pip install ultraf-api        # From PyPI
 
 # Or set PYTHONPATH when running from source
 PYTHONPATH=python python main.py

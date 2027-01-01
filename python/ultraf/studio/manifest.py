@@ -6,7 +6,7 @@ ASSETS_DIR = Path(__file__).parent / "assets"
 
 def load_manifest() -> dict:
     path = ASSETS_DIR / "manifest.json"
-    return json.loads(path.read_text()) if path.exists() else {"name": "ultraf-studio", "version": "0.1.1"}
+    return json.loads(path.read_text()) if path.exists() else {"name": "ultraf-studio", "version": "1.0.0"}
 
 def asset_path(name: str) -> Path:
     path = (ASSETS_DIR / name).resolve()

@@ -76,7 +76,7 @@ pip install -e .
 Update UltraF and related dependencies in an isolated environment:
 
 ```bash
-pip install --upgrade ultraf
+pip install --upgrade ultraf-api
 pip install --upgrade -r requirements.txt
 ```
 
