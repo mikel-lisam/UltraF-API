@@ -23,7 +23,7 @@ export function ClientPage() {
         <div className="page-header-row">
           <div>
             <h1>API Client</h1>
-            <p>Build, send, and inspect HTTP requests against your UltraF application.</p>
+            <p>Build, send, and inspect HTTP requests against your application.</p>
           </div>
           <div className="row" style={{ gap: '0.5rem' }}>
             <label className="row text-sm muted" style={{ gap: '0.4rem' }}>

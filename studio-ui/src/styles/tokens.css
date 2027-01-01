@@ -70,6 +70,11 @@
   --gradient-brand: linear-gradient(135deg, var(--ultraf-blue) 0%, var(--ultraf-cyan) 100%);
   --gradient-brand-soft: linear-gradient(135deg, rgba(43, 111, 255, 0.12) 0%, rgba(0, 194, 255, 0.12) 100%);
   --gradient-aurora: linear-gradient(120deg, rgba(43, 111, 255, 0.16), rgba(181, 52, 255, 0.10), rgba(0, 194, 255, 0.16));
+
+  /* ---- Capsule surfaces (floating, never hard-boxed) ---- */
+  --panel-glow: 0 0 0 1px rgba(120, 150, 220, 0.10), 0 18px 50px -12px rgb(20 30 70 / 18%);
+  --capsule-border: rgba(120, 150, 220, 0.16);
+  --focus-glow: 0 0 0 3px rgba(43, 111, 255, 0.22);
 }
 
 :root[data-theme='dark'] {

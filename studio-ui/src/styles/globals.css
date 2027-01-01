@@ -149,48 +149,96 @@ textarea, pre, code { font-family: var(--font-mono); }
 a { color: var(--color-primary); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
-/* ---- Pill panels / cards ---- */
+/* ---- Capsule panels / cards (floating glass, never hard-boxed) ---- */
 .panel {
-  background: var(--color-surface-glass);
+  background: var(--color-surface-glass-strong);
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  border: 1px solid var(--capsule-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--panel-glow);
 }
 .panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--color-border);
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid var(--capsule-border);
 }
 .panel-header h2,
-.panel-header h3 { margin: 0; font-size: 1rem; }
-.panel-body { padding: 1.25rem; }
+.panel-header h3 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
+.panel-body { padding: 1.4rem; }
 
-/* ---- Cards (pill, hoverable) ---- */
+/* ---- Cards (pill, hoverable, floating) ---- */
 .card {
   display: block;
   padding: 1.4rem;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-glass);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-glass-strong);
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-md);
+  border: 1px solid var(--capsule-border);
+  box-shadow: var(--panel-glow);
   color: var(--color-foreground);
   text-decoration: none;
   transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  text-align: center;
 }
 .card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-glow);
   border-color: var(--color-primary-ring);
   text-decoration: none;
 }
 .card h2, .card h3 { margin-top: 0; }
+
+/* ---- Futuristic toggle switch ---- */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+}
+.toggle-row + .toggle-row { border-top: 1px solid var(--capsule-border); }
+.toggle-row .toggle-label { font-weight: 600; font-size: 0.9rem; }
+.toggle-switch {
+  position: relative;
+  width: 3.4rem;
+  height: 1.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--capsule-border);
+  background: var(--color-surface-glass);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--transition), border-color var(--transition);
+}
+.toggle-switch .toggle-knob {
+  position: absolute;
+  top: 50%;
+  left: 0.2rem;
+  transform: translateY(-50%);
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--color-muted);
+  box-shadow: var(--shadow-sm);
+  transition: left var(--transition), background var(--transition), box-shadow var(--transition);
+}
+.toggle-switch[aria-checked='true'] {
+  background: var(--gradient-brand);
+  border-color: transparent;
+  box-shadow: var(--shadow-glow);
+}
+.toggle-switch[aria-checked='true'] .toggle-knob {
+  left: calc(100% - 1.4rem - 0.2rem);
+  background: #fff;
+}
+.toggle-switch:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-glow);
+}
 
 /* ---- Status badges (pill) ---- */
 .status-badge {
@@ -230,17 +278,20 @@ a:hover { text-decoration: underline; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ---- States ---- */
+/* ---- States (capsule, soft) ---- */
 .empty-state, .error-state, .loading-state, .access-warning {
-  padding: 2rem;
-  border-radius: var(--radius-lg);
-  border: 1px dashed var(--color-border-strong);
-  background: var(--color-surface-glass);
+  padding: 2rem 1.5rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--capsule-border);
+  background: var(--color-surface-glass-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   text-align: center;
   color: var(--color-muted);
   margin: 1rem 0;
+  box-shadow: var(--panel-glow);
 }
-.error-state, .access-warning { border-color: var(--color-warning); color: var(--color-warning); }
+.error-state, .access-warning { border-color: rgba(255, 181, 71, 0.4); color: var(--color-warning); }
 
 /* ---- Dialog ---- */
 .dialog-backdrop {
@@ -519,14 +570,3 @@ a:hover { text-decoration: underline; }
 .badge.danger { background: var(--color-danger-soft); color: var(--color-danger); }
 .badge.muted { background: var(--color-muted-soft); color: var(--color-muted); }
 
-.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.75rem; }
-.stat-tile {
-  border-radius: var(--radius-md);
-  background: var(--color-surface-glass);
-  border: 1px solid var(--color-border);
-  padding: 1rem 1.25rem;
-}
-.stat-value { font-size: 1.5rem; font-weight: 700; }
-.stat-label { font-size: 0.78rem; color: var(--color-muted); margin-top: 0.2rem; }
-
-.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.75rem; }
