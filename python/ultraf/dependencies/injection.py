@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import inspect
 import json
-from typing import Any, get_origin
+from typing import Any, get_args, get_origin
 
 from ultraf.exceptions import ValidationException
-from ultraf.requests import Headers, Request
+from ultraf.requests import Headers, Request, UploadFile
 
 
 class Depends:
@@ -49,6 +49,15 @@ async def _body_value(request: Request, annotation, name: str):
     if annotation is str:
         return await request.text()
     content_type = (request.headers.get("content-type") or "").lower()
+    # UploadFile / list of UploadFile annotations always come from multipart.
+    origin = get_origin(annotation)
+    args = get_args(annotation)
+    if annotation is UploadFile or (origin in (list, tuple, set, frozenset) and args and args[0] is UploadFile):
+        files = await request.files()
+        if name not in files:
+            raise ValidationException([{"loc": [name], "msg": "File required", "type": "missing"}])
+        value = files[name]
+        return value if annotation is UploadFile else [value]
     if "application/x-www-form-urlencoded" in content_type or "multipart/form-data" in content_type:
         value = await request.form()
     else:
@@ -104,6 +113,19 @@ async def _resolve_parameter(
         return _convert(request.cookies[name], annotation, name)
     if name in request.headers and name not in {"body", "data", "payload"}:
         return _convert(request.headers[name], annotation, name)
+    # UploadFile / list of UploadFile annotations resolve from multipart files.
+    origin = get_origin(annotation)
+    args = get_args(annotation)
+    if annotation is UploadFile or (
+        origin in (list, tuple, set, frozenset) and args and args[0] is UploadFile
+    ):
+        files = await request.files()
+        if name not in files:
+            if parameter.default is not inspect.Parameter.empty:
+                return parameter.default
+            raise ValidationException([{"loc": [name], "msg": "File required", "type": "missing"}])
+        value = files[name]
+        return value if annotation is UploadFile else [value]
     body_collection = get_origin(annotation) in (list, tuple, set, frozenset, dict) or annotation in {
         list,
         tuple,

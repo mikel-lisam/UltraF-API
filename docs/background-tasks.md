@@ -39,10 +39,12 @@ Application → Scheduler → Task Queue → Worker → Task Execution
 
 ## Quick Background Tasks
 
-For simple fire-and-forget work, add a task to the response:
+For simple fire-and-forget work, attach a `BackgroundTasks` collection to the response. Tasks
+run **after** the response is sent, so the client doesn't wait for them:
 
 ```python
-from ultraf.background.tasks import BackgroundTask
+from ultraf import Application, Response
+from ultraf.background import BackgroundTasks
 
 def send_welcome_email(user_email: str):
     # This runs after the response is sent
@@ -51,32 +53,53 @@ def send_welcome_email(user_email: str):
 @app.post("/register")
 async def register(request):
     data = await request.json()
-    # ... create user ...
-    response = JSONResponse({"created": True}, status_code=201)
-    response.background = BackgroundTask(send_welcome_email, data["email"])
-    return response
+    tasks = BackgroundTasks()
+    tasks.add_task(send_welcome_email, data["email"])
+    # Attach tasks so they execute after the response is sent.
+    return Response({"created": True}, status_code=201, background=tasks)
 ```
 
-The task runs **after** the response is sent to the client, so the client doesn't wait for it.
+Each task is **isolated**: if one task raises an exception, it is logged but the remaining
+tasks still run, and the response is never affected.
+
+## The `@task` Decorator
+
+Mark a function as a background task with the `@task` decorator. The stored metadata is
+consumed by the `Scheduler` when registering periodic jobs:
+
+```python
+from ultraf.background import task, get_task_options
+
+@task(name="send-daily-report")
+def send_daily_report():
+    # ...
+
+# Read the stored options (e.g. the task name)
+print(get_task_options(send_daily_report))  # {"name": "send-daily-report"}
+```
 
 ## The Scheduler
 
-The scheduler registers tasks that run on a schedule:
+The scheduler registers tasks that run on a repeating interval:
 
 ```python
 from ultraf.background.scheduler import Scheduler
 
 scheduler = Scheduler()
 
-# Register a one-time task
-scheduler.once("send-daily-report", send_daily_report, at="2026-01-01 00:00:00")
+# Run a function every 60 seconds. If the function was decorated with
+# @task, the stored options (such as the name) are merged automatically.
+scheduler.every(60, send_daily_report)
+scheduler.every(300, sync_database)
 
-# Register a recurring task (every 60 seconds)
-scheduler.recurring("cleanup-temp-files", cleanup_files, interval=60)
-
-# Register a cron-style task (every 5 minutes)
-scheduler.cron("sync-database", sync_database, minute="*/5")
+# Startup / shutdown
+await scheduler_start()
+# ...
+await scheduler.close()
 ```
+
+A scheduled task that raises an exception is logged and retried on the next interval — a single
+failure never kills the scheduled job.
 
 ### Starting the scheduler
 

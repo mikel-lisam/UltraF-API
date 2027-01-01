@@ -4,7 +4,7 @@ from typing import Any, cast
 from urllib.parse import urlsplit
 
 from .cookies import parse_cookies
-from .forms import parse_form
+from .forms import MultipartParseError, parse_form, parse_multipart
 from .headers import Headers
 from .query import QueryParams
 
@@ -30,6 +30,24 @@ class Request:
         self.client = client
         self.state = state if state is not None else {}
         self.cookies = parse_cookies(self.headers.get("cookie"))
+        # Forwarded-header trust is configured by the application. Defaults
+        # to trusting no proxies so X-Forwarded-* headers are ignored unless
+        # the application explicitly declares its reverse proxies.
+        self._trusted_proxies = None
+
+    @property
+    def client_host(self) -> str | None:
+        """Return the direct peer's host, or None if unavailable."""
+        if isinstance(self.client, (tuple, list)) and self.client:
+            return str(self.client[0])
+        if isinstance(self.client, str):
+            return self.client
+        return None
+
+    def _forwarded_headers_trusted(self) -> bool:
+        if self._trusted_proxies is None:
+            return False
+        return self._trusted_proxies.allows(self.client_host)
 
     @property
     def query(self) -> QueryParams:
@@ -41,7 +59,13 @@ class Request:
 
     @property
     def scheme(self) -> str:
-        return cast(str, self.headers.get("x-forwarded-proto", urlsplit(self.url).scheme or "http"))
+        # Only trust X-Forwarded-Proto when the direct peer is a configured
+        # trusted proxy; otherwise a client could spoof the scheme.
+        if self._forwarded_headers_trusted():
+            forwarded = self.headers.get("x-forwarded-proto")
+            if forwarded:
+                return forwarded.split(",")[0].strip()
+        return cast(str, urlsplit(self.url).scheme or "http")
 
     async def body(self) -> bytes:
         return self._body
@@ -56,7 +80,29 @@ class Request:
         return self._body.decode("utf-8", errors="replace")
 
     async def form(self) -> dict[str, str]:
+        """Parse the request body as form data.
+
+        Supports both ``application/x-www-form-urlencoded`` and
+        ``multipart/form-data``. Multipart text parts are returned here;
+        use :meth:`files` to retrieve uploaded files.
+        """
+        content_type = (self.headers.get("content-type") or "").lower()
+        if "multipart/form-data" in content_type:
+            fields, _ = parse_multipart(self._body, self.headers.get("content-type", ""))
+            return fields
         return parse_form(self._body)
+
+    async def files(self) -> dict:
+        """Return uploaded files from a ``multipart/form-data`` body.
+
+        Returns a mapping of field name to :class:`UploadFile`. Returns an
+        empty dict for non-multipart requests.
+        """
+        content_type = (self.headers.get("content-type") or "").lower()
+        if "multipart/form-data" not in content_type:
+            return {}
+        _, files = parse_multipart(self._body, self.headers.get("content-type", ""))
+        return files
 
     def header(self, name: str, default=None):
         return self.headers.get(name, default)

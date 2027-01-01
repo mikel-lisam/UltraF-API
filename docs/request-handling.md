@@ -162,6 +162,47 @@ async def upload(request):
     return {"name": name, "filename": file.filename if file else None}
 ```
 
+### File uploads (multipart)
+
+For file uploads, annotate a parameter as `UploadFile` and UltraF injects the
+parsed file from the multipart body. Use `await request.files()` to access all
+uploaded files:
+
+```python
+from ultraf import UploadFile
+
+@app.post("/avatar")
+async def set_avatar(avatar: UploadFile):
+    data = await avatar.read()
+    return {"filename": avatar.filename, "size": avatar.size,
+            "content_type": avatar.content_type}
+```
+
+`UploadFile` exposes:
+
+| Attribute / Method | Description |
+| --- | --- |
+| `filename` | The client-supplied filename |
+| `file` | A binary file object backing the upload |
+| `content_type` | The part's Content-Type, if provided |
+| `size` | Byte length of the uploaded payload |
+| `await read()` | Read and return the full file bytes |
+| `await close()` | Close the underlying file object |
+
+You can also access files directly from the request:
+
+```python
+@app.post("/documents")
+async def upload_documents(request):
+    files = await request.files()  # dict[str, UploadFile]
+    for name, upload in files.items():
+        data = await upload.read()
+        # process each file...
+    return {"count": len(files)}
+```
+
+To accept multiple files for one field, annotate with `list[UploadFile]`.
+
 ## Raw Body Access
 
 For complete control, read the raw bytes:

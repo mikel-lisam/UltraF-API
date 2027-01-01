@@ -12,9 +12,11 @@ from .secrets import SecretManager, SecretStr
 from .sessions import Session, SessionStore
 from .ssrf import SSRFGuard
 from .trusted_hosts import TrustedHosts
+from .trusted_proxies import TrustedProxies, parse_proxy_list
 
 __all__ = ["User", "AuthenticationResult", "Authenticator", "AuthorizationPolicy", "require_roles",
            "APIKey", "APIKeyManager", "JWT", "create_token", "decode_token", "Session", "SessionStore",
            "hash_password", "verify_password", "PasswordHasher", "CSRFManager", "CORSPolicy",
-           "RateLimiter", "TrustedHosts", "RequestLimits", "SecretStr", "SecretManager", "SSRFGuard",
+           "RateLimiter", "TrustedHosts", "TrustedProxies", "parse_proxy_list", "RequestLimits",
+           "SecretStr", "SecretManager", "SSRFGuard",
            "AuditEvent", "AuditLog"]

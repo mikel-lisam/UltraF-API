@@ -20,6 +20,7 @@ custom serializers.
 - [Deserialization](#deserialization)
 - [Date and Time Handling](#date-and-time-handling)
 - [Decimal and Numeric Handling](#decimal-and-numeric-handling)
+- [Content Negotiation](#content-negotiation)
 
 ## Serialization Overview
 
@@ -390,3 +391,28 @@ async def get_product(product_id: int):
 - Convert `Decimal` to strings to preserve precision
 
 See [Validation](validation.md) for the full model and field system, [Response Handling](response-handling.md) for response classes, and [Request Handling](request-handling.md) for reading JSON request bodies.
+
+
+## Content Negotiation
+
+The `negotiate()` helper picks the best response format based on the client's
+`Accept` header. It supports `text/html`, `text/plain`, and `application/json`,
+ordered by the client's quality values:
+
+```python
+from ultraf.responses import negotiate
+
+@app.get("/content")
+async def content(request):
+    data = {"message": "Hello", "count": 1}
+    # Returns HTML for browsers, JSON for API clients
+    return negotiate(request.headers.get("accept"), data)
+```
+
+- `text/html` output is HTML-escaped so nested content cannot inject markup.
+- `text/plain` returns the raw string representation.
+- `application/json` (and the `*/*` wildcard) returns a JSON response.
+- If no `Accept` header is present, JSON is the default.
+
+For more control over response formats, combine `negotiate()` with
+[Response Handling](response-handling.md).

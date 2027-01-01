@@ -50,6 +50,16 @@ class Application:
         self.exception_handlers: dict[type, Callable] = {}
         self.dependency_overrides: dict[object, object] = {}
         self.config = dict(kwargs)
+        # Trusted reverse-proxy addresses for X-Forwarded-* header validation.
+        # Pass trusted_proxies=[...] to the application to honor forwarded
+        # headers; defaults to trusting no peers.
+        from ultraf.security.trusted_proxies import TrustedProxies, default_trusted_proxies
+
+        raw_proxies = kwargs.get("trusted_proxies")
+        self.trusted_proxies = (
+            TrustedProxies(raw_proxies) if raw_proxies is not None else default_trusted_proxies()
+        )
+        self.config["trusted_proxies"] = list(self.trusted_proxies.proxies)
         self._started = False
         for route in routes or []:
             self.router.add(route)
@@ -209,8 +219,9 @@ class Application:
         if route is not None and route.status_code is not None:
             return int(route.status_code)
         method = request.method.upper()
-        if method == "POST" and result is not None:
-            return 201
+        # POST defaults to 200 OK. Use an explicit ``status_code=201`` on the
+        # route to signal resource creation; returning 201 for every POST
+        # (including login, search, auth) is semantically incorrect.
         if method in {"PUT", "PATCH", "DELETE"} and result is None:
             return 204
         return 200
@@ -280,6 +291,7 @@ class Application:
 
     async def handle(self, request: Request) -> Response:
         request.app = self
+        request._trusted_proxies = self.trusted_proxies
         request.state.setdefault("request_id", request.headers.get("x-request-id") or str(uuid.uuid4()))
         request.state.setdefault("correlation_id", request.state["request_id"])
         route, params = self.router.match(request.method, request.path)

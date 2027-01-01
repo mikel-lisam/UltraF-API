@@ -89,10 +89,33 @@ class Client:
         if not self._managed_lifespan:
             await self.app.startup()
         try:
-            return await self.app.handle(request)
+            response = await self.app.handle(request)
+            # Drive the response through its ASGI __call__ so attached
+            # background tasks execute, matching real server behavior.
+            await self._send_response(request, response)
+            return response
         finally:
             if not self._managed_lifespan:
                 await self.app.shutdown()
+
+    async def _send_response(self, request: Request, response):
+        """Invoke the response's ASGI __call__ to run background tasks."""
+        if getattr(response, "background", None) is None:
+            return
+        scope = {
+            "type": "http",
+            "method": request.method,
+            "path": request.path,
+            "headers": [],
+        }
+
+        async def receive():
+            return {"type": "http.disconnect"}
+
+        async def send(message):
+            pass
+
+        await response(scope, receive, send)
 
     def request(self, method: str, url: str, **kwargs):
         try:

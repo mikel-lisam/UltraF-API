@@ -19,6 +19,8 @@ and secret redaction — so you can build safe applications without assembling t
 - [Request Limits](#request-limits)
 - [Secret Redaction](#secret-redaction)
 - [SSRF Protection](#ssrf-protection)
+- [Trusted Proxies](#trusted-proxies)
+- [Trusted Hosts](#trusted-hosts)
 - [Security Headers](#security-headers)
 - [Path Traversal Prevention](#path-traversal-prevention)
 
@@ -195,18 +197,59 @@ result = redact_execution_result(raw_result)
 
 ## SSRF Protection
 
-Server-Side Request Forgery protection validates URLs before making outbound requests. The
-execution policy checks URLs against an allowlist of permitted hosts:
+Server-Side Request Forgery protection validates URLs before making outbound requests. Use the
+`SSRFGuard` primitive to enforce an allowlist and block private/reserved addresses:
 
 ```python
-from ultraf.studio.execution import ExecutionPolicy
+from ultraf.security import SSRFGuard
 
-policy = ExecutionPolicy(allowed_hosts=["api.example.com", "internal.service"])
-# Requests to other hosts are rejected
+guard = SSRFGuard(allow_private=False, allowed_hosts=["api.example.com", "internal.service"])
+
+# Returns True if the URL is safe to fetch, False otherwise.
+if guard.validate("https://api.example.com/data"):
+    # safe to make the outbound request
+    pass
+
+# raises HTTPException(400) if the URL is unsafe
+guard.require("https://api.example.com/data")
 ```
+
+`SSRFGuard` blocks:
+- Non-http(s) schemes
+- URLs with embedded credentials
+- Hostnames resolving to private, loopback, link-local, multicast, or reserved ranges
+- Hostnames not on the allowlist (when `allowed_hosts` is set)
 
 For the Studio's browser execution mode, the same policy applies to redirect targets — only
 same-host or allowlisted redirects are permitted.
+
+## Trusted Proxies
+
+When UltraF runs behind a reverse proxy (nginx, a load balancer, a cloud platform), the proxy
+appends `X-Forwarded-Proto` and `X-Forwarded-For` headers. UltraF only trusts these headers when
+the direct peer is a configured trusted proxy. By default, **no peers are trusted**, so forwarded
+headers are ignored unless you explicitly configure them:
+
+```python
+app = Application(
+    trusted_proxies=["10.0.0.2", "172.16.0.0/12"],  # proxy IPs/CIDRs
+)
+```
+
+- Pass `"*"` to trust every peer (useful for local development, never for production).
+- When trusted, `request.scheme` reflects the original client scheme (`http` vs `https`).
+- When untrusted, `X-Forwarded-*` headers are ignored, preventing header spoofing.
+
+## Trusted Hosts
+
+Validate the `Host` header against an allowlist to prevent host header injection:
+
+```python
+from ultraf.security import TrustedHosts
+
+hosts = TrustedHosts(hosts=["api.example.com", "www.example.com"])
+hosts.validate(request.host)  # raises HTTPException(400) if invalid
+```
 
 ## Security Headers
 
