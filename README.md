@@ -19,6 +19,9 @@
 
 UltraF is a **Python-first backend framework** built on a native Rust runtime architecture, exposed through a C ABI, backed by a Go worker service, and shipped with the **UltraF Studio** — a complete, bundled API engineering platform for exploring, testing, and debugging your applications in real time.
 
+> [!IMPORTANT]
+> **Beta testing mode.** UltraF is currently in **beta**. The API is feature-complete and stable for day-to-day use, but may undergo breaking changes as the framework matures toward a stable release. Feedback from early adopters is welcome and directly shapes the roadmap.
+
 **Founded by [Edusei Mikel Lisamba](https://github.com/mikel-lisam)** under **NURIØN DEV LABS**.
 
 ## Table of Contents

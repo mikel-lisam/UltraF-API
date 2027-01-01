@@ -7,6 +7,11 @@
 This guide covers installing UltraF, its prerequisites, and the optional dependencies you may need
 depending on your use case.
 
+> [!IMPORTANT]
+> **Beta testing mode.** UltraF is currently in **beta**. The API is feature-complete and stable
+> for day-to-day use, but may undergo breaking changes as the framework matures toward a stable
+> release.
+
 ## Table of Contents
 
 - [Prerequisites](#prerequisites)

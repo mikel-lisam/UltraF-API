@@ -8,6 +8,11 @@ Get a running UltraF application in under five minutes. This guide takes you fro
 directory to a fully functional API with routing, request handling, responses, validation, and
 dependency injection — the core building blocks of every UltraF app.
 
+> [!IMPORTANT]
+> **Beta testing mode.** UltraF is currently in **beta**. The API is feature-complete and stable
+> for day-to-day use, but may undergo breaking changes as the framework matures toward a stable
+> release.
+
 ## Table of Contents
 
 - [What You'll Build](#what-youll-build)
