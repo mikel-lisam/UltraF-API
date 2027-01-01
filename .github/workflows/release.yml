@@ -22,11 +22,11 @@ jobs:
           # plain linux_x86_64 tag that PyPI rejects. The containerized build
           # ignores actions/setup-python, so the interpreter is pinned via -i.
           - os: ubuntu-latest
-            args: "--release -i python3.11 --outdir dist"
+            args: "--release -i python3.11 --out dist"
           - os: macos-latest
-            args: "--release --outdir dist"
+            args: "--release --out dist"
           - os: windows-latest
-            args: "--release --outdir dist"
+            args: "--release --out dist"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
