@@ -4,8 +4,20 @@ from ultraf.studio.authentication import StudioAuthenticator
 from ultraf.testing import TestClient
 
 
-def test_default_studio_configuration_fails_closed_for_api_routes():
-    app = create_studio_app(config=StudioConfig(storage_path=":memory:"))
+def test_default_studio_configuration_fails_fast_without_authenticator():
+    # Authentication-required Studio with no way to log in must refuse to
+    # start instead of serving a permanently locked-out UI.
+    import pytest
+
+    with pytest.raises(ValueError, match="no authenticator is configured"):
+        create_studio_app(config=StudioConfig(storage_path=":memory:"))
+
+
+def test_authenticated_studio_configuration_fails_closed_for_api_routes():
+    app = create_studio_app(
+        config=StudioConfig(storage_path=":memory:"),
+        authenticator=StudioAuthenticator({"ada": "password"}),
+    )
     client = TestClient(app)
     assert client.get("/studio/health").status_code == 200
     assert client.get("/studio/settings").status_code == 401

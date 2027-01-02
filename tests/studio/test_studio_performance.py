@@ -1,15 +1,11 @@
 """Tests for the Studio Performance Lab backend (spec §21)."""
 import asyncio
-import time
-
-import pytest
 
 from ultraf.application import Application
 from ultraf.studio.application import create_studio_app
 from ultraf.studio.config import StudioConfig
 from ultraf.studio.execution.native import NativeExecutor
-from ultraf.studio.performance import PerformanceRunner, PerformanceResult
-from ultraf.studio.storage.backups import StudioBackups
+from ultraf.studio.performance import PerformanceResult, PerformanceRunner
 
 
 def _build_app():

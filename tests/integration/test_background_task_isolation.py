@@ -73,7 +73,6 @@ def test_task_decorator_no_options():
 
 def test_task_metadata_not_passed_as_kwargs():
     """Scheduler consumes the name; it is not forwarded as a call argument."""
-    import inspect
 
     from ultraf.background.scheduler import Scheduler
 

@@ -33,13 +33,7 @@ class StudioStore:
         self.path = str(path)
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        self.connection = sqlite3.connect(self.path, check_same_thread=False, timeout=5.0)
-        self.connection.row_factory = sqlite3.Row
-        if self.path != ":memory:":
-            self.connection.execute("PRAGMA journal_mode=WAL")
-            self.connection.execute("PRAGMA synchronous=NORMAL")
-        self.connection.executescript(SCHEMA)
-        self.connection.commit()
+        self.connection = self._connect()
         self._lock = threading.RLock()
         self.retention = RetentionPolicy(
             max_history=max_history if max_history is not None else 1000
@@ -48,6 +42,23 @@ class StudioStore:
             max_items=max_items if max_items is not None else 10000,
             max_bytes=max_bytes if max_bytes is not None else 100 * 1024 * 1024,
         )
+
+    def _connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.path, check_same_thread=False, timeout=5.0)
+        connection.row_factory = sqlite3.Row
+        if self.path != ":memory:":
+            connection.execute("PRAGMA journal_mode=WAL")
+            connection.execute("PRAGMA synchronous=NORMAL")
+        connection.executescript(SCHEMA)
+        connection.commit()
+        return connection
+
+    def reopen(self) -> None:
+        """Close and reopen the connection (used after a backup restore)."""
+        with self._lock:
+            previous = self.connection
+            self.connection = self._connect()
+            previous.close()
 
     # -- internals ---------------------------------------------------------
     def _check_table(self, table: str) -> None:
@@ -189,9 +200,66 @@ class StudioStore:
         limit = max(1, min(int(limit), 1000))
         with self._lock:
             rows = self.connection.execute(
-                "SELECT data FROM history ORDER BY id DESC LIMIT ?", (limit,)
+                "SELECT id, created_at, data FROM history ORDER BY id DESC LIMIT ?", (limit,)
             ).fetchall()
-        return [json.loads(row["data"]) for row in rows]
+        entries: list[dict] = []
+        for row in rows:
+            payload = json.loads(row["data"])
+            if not isinstance(payload, dict):
+                payload = {"value": payload}
+            # Merge row metadata with the stored payload so one shape serves
+            # both execution-history consumers (status_code/body/...) and
+            # activity consumers (action/resource/actor/created_at).
+            entry = dict(payload)
+            entry.setdefault("action", payload.get("action", "execute"))
+            entry.setdefault(
+                "resource",
+                payload.get("resource", payload.get("url", "")),
+            )
+            entry.setdefault("actor", payload.get("actor", "studio"))
+            entry.setdefault("kind", payload.get("kind", "execution"))
+            entry["id"] = row["id"]
+            entry["created_at"] = row["created_at"]
+            entries.append(entry)
+        return entries
+
+    # -- test runs ---------------------------------------------------------
+    def add_test_run(self, data: dict) -> int:
+        payload = json.dumps(data)
+        with self._lock:
+            cursor = self.connection.execute(
+                "INSERT INTO test_runs(name, passed, error, data) VALUES (?, ?, ?, ?)",
+                (
+                    str(data.get("name", "test")),
+                    1 if data.get("passed") else 0,
+                    data.get("error"),
+                    payload,
+                ),
+            )
+            self.connection.commit()
+            self.connection.execute(
+                "DELETE FROM test_runs WHERE id NOT IN "
+                "(SELECT id FROM test_runs ORDER BY id DESC LIMIT 500)"
+            )
+            self.connection.commit()
+        return int(cursor.lastrowid or 0)
+
+    def list_test_runs(self, limit: int = 100) -> list[dict]:
+        limit = max(1, min(int(limit), 1000))
+        with self._lock:
+            rows = self.connection.execute(
+                "SELECT id, created_at, data FROM test_runs ORDER BY id DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        runs: list[dict] = []
+        for row in rows:
+            entry = json.loads(row["data"])
+            if not isinstance(entry, dict):
+                entry = {"value": entry}
+            entry["id"] = row["id"]
+            entry["created_at"] = row["created_at"]
+            runs.append(entry)
+        return runs
 
     def close(self) -> None:
         with self._lock, contextlib.suppress(sqlite3.Error):

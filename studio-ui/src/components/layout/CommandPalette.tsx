@@ -9,22 +9,23 @@ interface Command {
   run: () => void;
 }
 
-const NAV_COMMANDS: Command[] = [
-  { id: 'nav-dashboard', label: 'Go to Dashboard', section: 'Navigation', run: () => {} },
-  { id: 'nav-explorer', label: 'Go to API Explorer', section: 'Navigation', run: () => {} },
-  { id: 'nav-client', label: 'Go to API Client', section: 'Navigation', run: () => {} },
-  { id: 'nav-collections', label: 'Go to Collections', section: 'Navigation', run: () => {} },
-  { id: 'nav-environments', label: 'Go to Environments', section: 'Navigation', run: () => {} },
-  { id: 'nav-tests', label: 'Go to Test Center', section: 'Navigation', run: () => {} },
-  { id: 'nav-performance', label: 'Go to Performance Lab', section: 'Navigation', run: () => {} },
-  { id: 'nav-realtime', label: 'Go to Realtime Lab', section: 'Navigation', run: () => {} },
-  { id: 'nav-observatory', label: 'Go to Observatory', section: 'Navigation', run: () => {} },
-  { id: 'nav-routes', label: 'Go to Routes', section: 'Navigation', run: () => {} },
-  { id: 'nav-schemas', label: 'Go to Schemas', section: 'Navigation', run: () => {} },
-  { id: 'nav-runs', label: 'Go to Runs & Reports', section: 'Navigation', run: () => {} },
-  { id: 'nav-activity', label: 'Go to Activity', section: 'Navigation', run: () => {} },
-  { id: 'nav-logs', label: 'Go to Logs', section: 'Navigation', run: () => {} },
-  { id: 'nav-settings', label: 'Go to Settings', section: 'Navigation', run: () => {} },
+const NAV_COMMANDS: { id: string; label: string; to: string }[] = [
+  { id: 'nav-dashboard', label: 'Go to Dashboard', to: '/' },
+  { id: 'nav-explorer', label: 'Go to API Explorer', to: '/explorer' },
+  { id: 'nav-client', label: 'Go to API Client', to: '/client' },
+  { id: 'nav-collections', label: 'Go to Collections', to: '/collections' },
+  { id: 'nav-environments', label: 'Go to Environments', to: '/environments' },
+  { id: 'nav-tests', label: 'Go to Test Center', to: '/tests' },
+  { id: 'nav-visual-builder', label: 'Go to Visual Builder', to: '/visual-builder' },
+  { id: 'nav-performance', label: 'Go to Performance Lab', to: '/performance' },
+  { id: 'nav-realtime', label: 'Go to Realtime Lab', to: '/realtime' },
+  { id: 'nav-observatory', label: 'Go to Observatory', to: '/observatory' },
+  { id: 'nav-routes', label: 'Go to Routes', to: '/routes' },
+  { id: 'nav-schemas', label: 'Go to Schemas', to: '/schemas' },
+  { id: 'nav-runs', label: 'Go to Runs & Reports', to: '/runs' },
+  { id: 'nav-activity', label: 'Go to Activity', to: '/activity' },
+  { id: 'nav-logs', label: 'Go to Logs', to: '/logs' },
+  { id: 'nav-settings', label: 'Go to Settings', to: '/settings' },
 ];
 
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -42,13 +43,12 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   }, [open]);
 
   const commands = useMemo(() => {
-    const all = NAV_COMMANDS.map((command) => ({
-      ...command,
+    const all: Command[] = NAV_COMMANDS.map((command) => ({
+      id: command.id,
+      label: command.label,
+      section: 'Navigation',
       run: () => {
-        if (command.id.startsWith('nav-')) {
-          const route = command.id.replace('nav-', '').replace('-', '/');
-          navigate(`/${route}`);
-        }
+        navigate(command.to);
         onClose();
       },
     }));

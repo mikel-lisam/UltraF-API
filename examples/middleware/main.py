@@ -1,6 +1,6 @@
+from middleware import RequestTimer
 from ultraf import Application
 from ultraf.middleware import CORSMiddleware, RequestIDMiddleware
-from middleware import RequestTimer
 
 app = Application(title="Middleware example")
 app.add_middleware(RequestIDMiddleware)

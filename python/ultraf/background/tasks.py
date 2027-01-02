@@ -6,10 +6,10 @@ response has been sent when the collection is attached to a
 task is isolated: a failure in one task is logged but never aborts the
 remaining tasks or the response.
 """
-import asyncio
 import inspect
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine
+from typing import Any
 
 logger = logging.getLogger("ultraf.background")
 
@@ -38,7 +38,7 @@ class BackgroundTasks:
                     "Background task %s failed", getattr(function, "__name__", function)
                 )
 
-    def __call__(self) -> "BackgroundTasks":
+    def __call__(self) -> Coroutine[Any, Any, None]:
         # Allow ``Response(background=BackgroundTasks(...))``; the response
         # calls this with no arguments and gets back a coroutine to await.
         return self.run()

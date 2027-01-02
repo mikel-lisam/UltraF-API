@@ -10,6 +10,7 @@ import type { RouteInfo } from '../features/explorer/explorer-types';
 import type { RequestDefinition } from '../types/request';
 import { emptyRequest } from '../types/request';
 import { useExecution } from '../hooks/useExecution';
+import { useEnvironments } from '../hooks/useEnvironments';
 
 const METHOD_COLORS: Record<string, string> = {
   GET: 'success', POST: 'info', PUT: 'warning', PATCH: 'warning', DELETE: 'danger', OPTIONS: 'muted', HEAD: 'muted',
@@ -36,6 +37,8 @@ export function ExplorerPage() {
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const execution = useExecution();
+  const environments = useEnvironments();
+  const [environmentId, setEnvironmentId] = useState('');
 
   const groups = useMemo(() => groupRoutes(routes, search), [routes, search]);
 
@@ -50,7 +53,7 @@ export function ExplorerPage() {
   };
 
   const send = async () => {
-    await execution.execute(request);
+    await execution.execute(request, 'native', environmentId || undefined);
   };
 
   return (
@@ -62,6 +65,20 @@ export function ExplorerPage() {
             <p>Discover endpoints, inspect routes, and send requests against your application.</p>
           </div>
           <div className="row" style={{ gap: '0.5rem' }}>
+            <label className="row text-sm muted" style={{ gap: '0.4rem' }}>
+              Environment
+              <select
+                value={environmentId}
+                onChange={(event) => setEnvironmentId(event.target.value)}
+                style={{ width: 'auto' }}
+                aria-label="Active environment"
+              >
+                <option value="">No environment</option>
+                {environments.environments.map((environment) => (
+                  <option key={environment.id} value={environment.id}>{environment.name}</option>
+                ))}
+              </select>
+            </label>
             <span className="connection-status">
               <span className="connection-dot" /> {routes.length} routes
             </span>

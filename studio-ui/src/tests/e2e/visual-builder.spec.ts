@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('visual builder adds a step', async ({ page }) => {
   await page.goto('/visual-builder');

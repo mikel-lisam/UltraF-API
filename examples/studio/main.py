@@ -1,6 +1,6 @@
+from studio_config import studio_config
 from ultraf import Application
 from ultraf.studio import create_studio_app
-from studio_config import studio_config
 
 target_app = Application(title="Studio target")
 

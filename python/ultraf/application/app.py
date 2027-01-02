@@ -1,10 +1,12 @@
 """Application object tying routing, middleware, lifecycle, and errors together."""
 from __future__ import annotations
 
+import contextlib
 import logging
+import os
 import uuid
 from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ultraf.dependencies.injection import invoke, maybe_await
 from ultraf.exceptions import HTTPException, UltraFException, ValidationException
@@ -16,6 +18,9 @@ from ultraf.routing import Router
 
 from .lifespan import Lifespan
 from .state import State
+
+if TYPE_CHECKING:
+    from ultraf.studio.application import StudioApplication
 
 logger = logging.getLogger("ultraf.application")
 
@@ -40,7 +45,14 @@ class Application:
         self.name = name or title
         self.version = version
         self.description = description
-        self.studio = studio
+        # Embedded Studio: ``studio`` may be True, "development", "production",
+        # a StudioConfig/dict, False (explicitly disabled), or None to fall
+        # back to the ULTRAF_STUDIO environment variable.  The Studio app is
+        # created lazily on the first /studio request (see mount_studio).
+        self._studio_spec = self._resolve_studio_spec(studio)
+        self._studio_app: StudioApplication | None = None
+        self.studio = self._studio_spec
+        self._websocket_routes: list[tuple[str, Callable]] = []
         self.router = Router()
         # Keep the manager as ``middleware`` for backwards compatibility.  It is
         # callable, so ``@app.middleware`` is also supported.
@@ -124,6 +136,144 @@ class Application:
 
     def include_router(self, router, prefix: str = "") -> None:
         self.router.include_router(router, prefix=prefix)
+
+    # -- WebSocket routes ----------------------------------------------------
+    def add_websocket_route(self, path_or_endpoint, endpoint: Callable | None = None):
+        """Register a WebSocket handler for ``path`` (supports ``{param}`` segments).
+
+        Accepts either ``add_websocket_route("/ws", handler)`` or a handler
+        decorated with ``@ultraf.websocket("/ws")`` and no explicit path.
+        """
+        if endpoint is None:
+            endpoint = path_or_endpoint
+            spec = getattr(endpoint, "__ultraf_websocket__", None)
+            if spec is None:
+                raise ValueError(
+                    "add_websocket_route requires a path or a handler decorated "
+                    "with @ultraf.websocket"
+                )
+            path = spec["path"]
+        else:
+            path = path_or_endpoint
+        self._websocket_routes.append((path, endpoint))
+        return endpoint
+
+    def websocket_route(self, path: str):
+        """Decorator form of :meth:`add_websocket_route`."""
+
+        def decorator(endpoint):
+            self.add_websocket_route(path, endpoint)
+            return endpoint
+
+        return decorator
+
+    @staticmethod
+    def _match_websocket_path(template: str, path: str) -> dict | None:
+        template_parts = [part for part in template.split("/") if part]
+        path_parts = [part for part in path.split("/") if part]
+        if len(template_parts) != len(path_parts):
+            return None
+        params: dict[str, str] = {}
+        for template_part, path_part in zip(template_parts, path_parts, strict=True):
+            if template_part.startswith("{") and template_part.endswith("}"):
+                params[template_part[1:-1].split(":")[0]] = path_part
+            elif template_part != path_part:
+                return None
+        return params
+
+    async def websocket(self, scope, receive, send) -> None:
+        """Handle one ASGI WebSocket scope (called by adapters and ``__call__``)."""
+        from ultraf.websockets import WebSocket, WebSocketDisconnect
+
+        path = scope.get("path", "")
+        handler = None
+        params: dict[str, str] = {}
+        for template, endpoint in self._websocket_routes:
+            matched = self._match_websocket_path(template, path)
+            if matched is not None:
+                handler, params = endpoint, matched
+                break
+        socket = WebSocket(scope, receive, send)
+        if handler is None:
+            await send(
+                {
+                    "type": "websocket.close",
+                    "code": 1008,
+                    "reason": "No WebSocket route registered for this path",
+                }
+            )
+            return
+        socket.path_params = params
+        try:
+            await maybe_await(handler(socket))
+        except WebSocketDisconnect:
+            pass
+        except Exception:
+            logger.exception("WebSocket handler failed for %s", path)
+            if not socket.closed:
+                with contextlib.suppress(Exception):
+                    await socket.close(code=1011)
+
+    # -- Embedded Studio -------------------------------------------------------
+    @staticmethod
+    def _resolve_studio_spec(studio):
+        if studio is not None:
+            return studio or None
+        raw = os.environ.get("ULTRAF_STUDIO", "").strip().lower()
+        if raw in {"", "0", "false", "off", "no"}:
+            return None
+        if raw in {"development", "dev"}:
+            return "development"
+        return "production"
+
+    def _resolve_studio_config(self, spec):
+        from ultraf.studio.config import StudioConfig
+
+        if isinstance(spec, StudioConfig):
+            return spec
+        if isinstance(spec, dict):
+            values = dict(spec)
+            development = bool(values.pop("development", False))
+            return StudioConfig.from_env(development=development, **values)
+        if spec is True:
+            return StudioConfig.from_env(development=bool(self.debug))
+        if isinstance(spec, str) and spec.lower() in {"development", "dev"}:
+            return StudioConfig.from_env(development=True)
+        return StudioConfig.from_env()
+
+    @property
+    def studio_app(self):
+        """The mounted Studio application, or None when not mounted yet."""
+        return self._studio_app
+
+    def mount_studio(self, config=None, authenticator=None) -> StudioApplication:
+        """Mount the Studio UI and API under ``/studio`` on this application.
+
+        ``config`` may be a StudioConfig, a dict of StudioConfig fields, or
+        ``"development"``/``"production"``.  Requests to ``/studio/*`` are
+        delegated to the mounted Studio application; every other path keeps
+        behaving exactly as before.  Mounting is idempotent and returns the
+        StudioApplication.
+        """
+        if self._studio_app is not None:
+            return self._studio_app
+        from ultraf.studio.application import create_studio_app
+
+        if config is not None:
+            resolved = self._resolve_studio_config(config)
+        elif self._studio_spec:
+            resolved = self._resolve_studio_config(self._studio_spec)
+        else:
+            resolved = self._resolve_studio_config("production")
+        app = create_studio_app(self, config=resolved, authenticator=authenticator)
+        self._studio_app = app
+        self.studio = app
+        return app
+
+    def _ensure_studio(self) -> StudioApplication:
+        if self._studio_app is None:
+            return self.mount_studio()
+        return self._studio_app
 
     def openapi(self) -> dict:
         from ultraf.openapi import OpenAPIGenerator
@@ -290,6 +440,11 @@ class Application:
         return JSONResponse(result, status_code=status_code)
 
     async def handle(self, request: Request) -> Response:
+        if request.path.startswith("/studio"):
+            if self._studio_app is not None:
+                return await self._studio_app.handle(request)
+            if self._studio_spec:
+                return await self._ensure_studio().handle(request)
         request.app = self
         request._trusted_proxies = self.trusted_proxies
         request.state.setdefault("request_id", request.headers.get("x-request-id") or str(uuid.uuid4()))
@@ -357,8 +512,18 @@ class Application:
                     await send({"type": "lifespan.shutdown.complete"})
                     return
             return
+        if scope["type"] == "websocket":
+            await self.websocket(scope, receive, send)
+            return
         if scope["type"] != "http":
             return
+        if str(scope.get("path", "")).startswith("/studio"):
+            if self._studio_app is not None:
+                await self._studio_app(scope, receive, send)
+                return
+            if self._studio_spec:
+                await self._ensure_studio()(scope, receive, send)
+                return
         # Keep direct ASGI use and ASGIAdapter on the same HTTP path.  This
         # preserves repeated headers, client metadata, disconnects, and the
         # configured request-body limit in both entry points.

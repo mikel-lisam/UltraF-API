@@ -7,14 +7,17 @@ import { emptyRequest } from '../types/request';
 import type { RequestDefinition } from '../types/request';
 import type { ExecutionMode } from '../features/execution/execution-api';
 import { useExecution } from '../hooks/useExecution';
+import { useEnvironments } from '../hooks/useEnvironments';
 
 export function ClientPage() {
   const [request, setRequest] = useState<RequestDefinition>(emptyRequest());
   const [mode, setMode] = useState<ExecutionMode>('native');
+  const [environmentId, setEnvironmentId] = useState('');
   const execution = useExecution();
+  const environments = useEnvironments();
 
   const send = async () => {
-    await execution.execute(request, mode);
+    await execution.execute(request, mode, environmentId || undefined);
   };
 
   return (
@@ -26,6 +29,20 @@ export function ClientPage() {
             <p>Build, send, and inspect HTTP requests against your application.</p>
           </div>
           <div className="row" style={{ gap: '0.5rem' }}>
+            <label className="row text-sm muted" style={{ gap: '0.4rem' }}>
+              Environment
+              <select
+                value={environmentId}
+                onChange={(event) => setEnvironmentId(event.target.value)}
+                style={{ width: 'auto' }}
+                aria-label="Active environment"
+              >
+                <option value="">No environment</option>
+                {environments.environments.map((environment) => (
+                  <option key={environment.id} value={environment.id}>{environment.name}</option>
+                ))}
+              </select>
+            </label>
             <label className="row text-sm muted" style={{ gap: '0.4rem' }}>
               Mode
               <select

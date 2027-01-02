@@ -101,30 +101,24 @@ export function ObservatoryPage() {
         <div className="panel">
           <div className="panel-header"><h2>Request timeline</h2></div>
           <div className="panel-body">
-            <div className="col" style={{ gap: '0.75rem' }}>
-              <div className="activity-event">
-                <span>Request received</span><span className="muted">0 ms</span>
+            {events.length === 0 ? (
+              <EmptyState title="No executions yet" description="Send a request from the Client or Explorer and its timing will appear here." />
+            ) : (
+              <div className="col" style={{ gap: '0.75rem' }}>
+                {events.slice(0, 12).map((event, index) => (
+                  <div className="activity-event" key={event.id ?? index}>
+                    <span>{event.resource ?? event.action}</span>
+                    <span className="muted">
+                      {event.elapsed_ms != null ? `${Math.max(0, Math.round(event.elapsed_ms))} ms` : formatDate(event.created_at)}
+                    </span>
+                  </div>
+                ))}
               </div>
-              <div className="activity-event">
-                <span>Middleware completed</span><span className="muted">2 ms</span>
-              </div>
-              <div className="activity-event">
-                <span>Dependency resolution</span><span className="muted">7 ms</span>
-              </div>
-              <div className="activity-event">
-                <span>Endpoint execution</span><span className="muted">28 ms</span>
-              </div>
-              <div className="activity-event">
-                <span>Serialization</span><span className="muted">37 ms</span>
-              </div>
-              <div className="activity-event">
-                <span>Response sent</span><span className="muted">42 ms</span>
-              </div>
-            </div>
+            )}
             <p className="muted text-sm" style={{ marginTop: '1rem' }}>
-              Timeline reflects the illustrative request lifecycle described in the ULTRA-F specification.
-              Runtime diagnostics are populated from native instrumentation as it becomes available.
+              Latest executions from Studio history, newest first. Durations are measured by the executor.
             </p>
+
           </div>
         </div>
       )}

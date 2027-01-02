@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('explorer renders a request editor', async ({ page }) => {
   await page.goto('/explorer');

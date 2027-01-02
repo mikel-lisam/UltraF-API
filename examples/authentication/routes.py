@@ -1,6 +1,6 @@
-from ultraf.routing import APIRouter
+from security import check_password, current_user, issue_token
 from ultraf.exceptions import HTTPException
-from security import check_password, issue_token, current_user
+from ultraf.routing import APIRouter
 
 router = APIRouter(prefix="/auth")
 

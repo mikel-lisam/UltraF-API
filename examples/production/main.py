@@ -1,6 +1,6 @@
-from ultraf import Application
-from ultraf.middleware import SecurityHeadersMiddleware, RequestIDMiddleware
 from config import settings
+from ultraf import Application
+from ultraf.middleware import RequestIDMiddleware, SecurityHeadersMiddleware
 
 app = Application(title=settings.app_name, debug=settings.debug)
 app.add_middleware(RequestIDMiddleware)

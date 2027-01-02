@@ -55,8 +55,8 @@ http://0.0.0.0:8000/studio          # All interfaces
 The server logs indicate the exact URL on startup:
 
 ```
-ULTRA-F Studio is available at http://localhost:8000/studio
-Studio is also reachable at http://0.0.0.0:8000/studio on all interfaces
+Starting UltraF on http://127.0.0.1:8000 (reload=False)
+Studio available at http://127.0.0.1:8000/studio
 ```
 
 ### Studio configuration
@@ -65,6 +65,7 @@ The Studio is enabled by default. Configure it via `StudioConfig`:
 
 ```python
 from ultraf.studio import StudioConfig, create_studio_app
+from ultraf.studio.authentication import StudioAuthenticator
 
 studio = create_studio_app(
     target_app,
@@ -77,8 +78,37 @@ studio = create_studio_app(
         max_history=500,
         max_response_bytes=1048576,
     ),
+    authenticator=StudioAuthenticator({"admin": "change-me"}),
 )
 ```
+
+When `authentication_required=True` and no authenticator is configured, the
+Studio refuses to start (fail-fast) rather than serving a UI nobody can log
+into. Alternatively, set the `ULTRAF_STUDIO_USERNAME` and
+`ULTRAF_STUDIO_PASSWORD` environment variables and the Studio builds its
+authenticator from them.
+
+### Mounting the Studio
+
+Three ways to serve the Studio under `/studio` on your application:
+
+- **`ultraf dev`** — mounts automatically in development mode
+  (authentication off, loopback-friendly) unless `--no-studio` is passed or
+  `ULTRAF_STUDIO=0`. `ultraf dev` prints the Studio URL.
+- **`Application(studio=...)`** — pass `True`, `"development"`,
+  `"production"`, a `StudioConfig`, or a dict to `Application(...)`, or call
+  `app.mount_studio()` afterwards. The `ULTRAF_STUDIO` environment variable
+  (`development` / `production` / `0`) selects the mode when the constructor
+  argument is omitted — the CLI relies on this so reload/worker processes
+  mount it too.
+- **`ultraf run --studio`** — production mount (authentication required);
+  credential via `ULTRAF_STUDIO_USERNAME`/`ULTRAF_STUDIO_PASSWORD` or an
+  explicit authenticator in code.
+
+Related environment variables: `ULTRAF_STUDIO_DB` (storage path),
+`ULTRAF_STUDIO_SECRET_KEY`, `ULTRAF_STUDIO_ALLOWED_ORIGINS` (comma-separated),
+`ULTRAF_STUDIO_ALLOWED_ORIGIN_PATTERNS` (comma-separated wildcard suffixes
+such as `https://*.e2b.app`), and `ULTRAF_STUDIO_BROWSER_EXECUTION`.
 
 ## Studio Navigation
 
@@ -97,7 +127,9 @@ The Studio's left sidebar provides access to all modules:
 | **Observatory** | Inspect logs, events, and request timelines |
 | **Routes** | View the complete route registry |
 | **Schemas** | Inspect OpenAPI schemas |
-| **History** | View request execution history |
+| **Runs & Reports** | Review persisted test runs |
+| **Activity** | View recent Studio activity and execution history |
+| **Logs** | Inspect captured application logs |
 | **Settings** | Studio configuration, backup, and restore |
 
 ## API Explorer
@@ -248,8 +280,6 @@ Press **⌘J** (or Ctrl+J) to toggle the activity panel:
 | --- | --- |
 | ⌘K / Ctrl+K | Open command palette |
 | ⌘J / Ctrl+J | Toggle activity panel |
-| ⌘Enter / Ctrl+Enter | Execute request |
-| ⌘S / Ctrl+S | Save |
 
 ## Studio Security
 

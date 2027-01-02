@@ -90,6 +90,15 @@ class Client:
             await self.app.startup()
         try:
             response = await self.app.handle(request)
+            # Materialize streaming bodies: test callers read response.body
+            # directly, and a streaming response's body is an empty
+            # placeholder until its iterator is consumed.  Consuming here
+            # means the later ASGI drive in _send_response sends no more
+            # chunks, which is fine because it discards messages and exists
+            # only to run attached background tasks.
+            collect = getattr(response, "collect_body", None)
+            if collect is not None and getattr(response, "body_iterator", None) is not None:
+                response.body = await collect()
             # Drive the response through its ASGI __call__ so attached
             # background tasks execute, matching real server behavior.
             await self._send_response(request, response)

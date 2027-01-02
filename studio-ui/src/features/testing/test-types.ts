@@ -1,1 +1,1 @@
-export type { TestCase, TestAssertion, TestRunResult } from '../../types/testing';
+export type { TestCase, TestAssertion, TestRunRecord, TestRunResult } from '../../types/testing';

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('browser execution uses the execution endpoint', async ({ page }) => {
   await page.route('**/studio/execute', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status_code: 200, headers: {}, body: 'ok', elapsed_ms: 1, error: null }) }));

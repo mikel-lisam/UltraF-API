@@ -8,8 +8,8 @@ version = "1.0.1"
 description = "A typed Python web framework with native and Studio integrations"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "Apache-2.0"}
-authors = [{name = "UltraF contributors"}]
+license = { text = "Apache-2.0" }
+authors = [{ name = "UltraF contributors" }]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
@@ -25,7 +25,13 @@ database = ["psycopg2-binary>=2.9", "pymysql>=1.1"]
 auth = ["pyjwt>=2.8", "python-jose>=3.3"]
 redis = ["redis>=5.0"]
 opentelemetry = ["opentelemetry-sdk>=1.24"]
-dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5", "mypy>=1.10", "build>=1.2"]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "ruff>=0.5",
+  "mypy>=1.10",
+  "build>=1.2",
+]
 test = ["pytest>=8", "pytest-asyncio>=0.23"]
 full = [
   "psycopg2-binary>=2.9",
@@ -45,9 +51,18 @@ module-name = "ultraf._native"
 python-source = "python"
 features = ["pyo3/extension-module"]
 include = [
-  { path = "ultraf/studio/assets/**/*", format = ["sdist", "wheel"] },
-  { path = "ultraf/py.typed", format = ["sdist", "wheel"] },
-  { path = "ultraf/cli/templates/**/*", format = ["sdist", "wheel"] },
+  { path = "ultraf/studio/assets/**/*", format = [
+    "sdist",
+    "wheel",
+  ] },
+  { path = "ultraf/py.typed", format = [
+    "sdist",
+    "wheel",
+  ] },
+  { path = "ultraf/cli/templates/**/*", format = [
+    "sdist",
+    "wheel",
+  ] },
   { path = "docs/assets/ultra-f-api.png", format = "sdist" },
   { path = "README.md", format = "sdist" },
   { path = "LICENSE", format = "sdist" },

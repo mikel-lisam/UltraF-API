@@ -40,6 +40,7 @@ from .responses import (
 )
 from .routing import APIRouter, Route, Router
 from .testing import AsyncClient, Client, TestClient
+from .websockets import WebSocket, WebSocketDisconnect
 
 __all__ = [
     "__version__", "native", "Application", "UltraF", "create_app", "State", "Request", "Headers",
@@ -51,5 +52,5 @@ __all__ = [
     "MiddlewareManager", "CORSMiddleware", "SecurityHeadersMiddleware", "RequestIDMiddleware",
     "RateLimitMiddleware", "RequestLimitsMiddleware",
     "get", "post", "put", "patch", "delete", "options", "head", "api_route", "Client",
-    "TestClient", "AsyncClient",
+    "TestClient", "AsyncClient", "WebSocket", "WebSocketDisconnect",
 ]

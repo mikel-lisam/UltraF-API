@@ -1,5 +1,4 @@
 """Tests for trusted reverse-proxy header validation."""
-import asyncio
 
 from ultraf import Application
 from ultraf.requests import Request

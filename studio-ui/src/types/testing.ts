@@ -19,6 +19,15 @@ export interface TestCase {
   variables?: Record<string, string>;
 }
 
+export interface TestRunRecord {
+  id?: number;
+  created_at?: string;
+  name: string;
+  passed: boolean;
+  error?: string | null;
+  assertions?: number;
+}
+
 export interface TestRunResult {
   name: string;
   passed: boolean;

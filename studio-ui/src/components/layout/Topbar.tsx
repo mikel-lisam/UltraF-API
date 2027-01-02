@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTheme } from '../../hooks/useTheme';
+import { useAuth } from '../../features/auth/auth-context';
 import type { Theme } from '../../app/theme';
 
 const THEMES: { value: Theme; label: string; icon: string }[] = [
@@ -12,9 +13,38 @@ interface TopbarProps {
   onOpenPalette?: () => void;
 }
 
+type ConnectionState = 'checking' | 'connected' | 'offline';
+
 export function Topbar({ onOpenPalette }: TopbarProps) {
   const { theme, setTheme } = useTheme();
+  const { authenticationRequired, logout } = useAuth();
   const [query, setQuery] = useState('');
+  const [connection, setConnection] = useState<ConnectionState>('checking');
+
+  // The status is probed from the backend health endpoint (and re-checked
+  // periodically) rather than assumed, so a dead server shows Offline.
+  useEffect(() => {
+    let active = true;
+    const check = async () => {
+      try {
+        const response = await fetch('/studio/health');
+        if (active) setConnection(response.ok ? 'connected' : 'offline');
+      } catch {
+        if (active) setConnection('offline');
+      }
+    };
+    void check();
+    const timer = window.setInterval(check, 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const dotStyle =
+    connection === 'connected'
+      ? undefined
+      : { background: connection === 'offline' ? 'var(--color-danger)' : 'var(--color-muted)' };
 
   return (
     <header className="topbar">
@@ -29,8 +59,12 @@ export function Topbar({ onOpenPalette }: TopbarProps) {
         />
       </div>
       <div className="topbar-right">
-        <span className="connection-status">
-          <span className="connection-dot" /> Connected
+        <span
+          className="connection-status"
+          title="Studio backend health (polled every 30 seconds)"
+        >
+          <span className="connection-dot" style={dotStyle} />
+          {connection === 'connected' ? 'Connected' : connection === 'offline' ? 'Offline' : 'Checking…'}
         </span>
         <div className="theme-pill" role="group" aria-label="Theme">
           {THEMES.map((t) => (
@@ -48,6 +82,11 @@ export function Topbar({ onOpenPalette }: TopbarProps) {
         {onOpenPalette && (
           <button className="ghost sm" type="button" onClick={onOpenPalette} aria-label="Command palette">
             ⌘K
+          </button>
+        )}
+        {authenticationRequired && (
+          <button className="ghost sm" type="button" onClick={logout}>
+            Log out
           </button>
         )}
       </div>

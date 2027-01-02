@@ -39,7 +39,6 @@ def test_wsgi_adapter_allows_body_under_limit():
     small = b"hello"
 
     status_holder = {}
-    body_holder = {}
 
     def start_response(status, headers):
         status_holder["status"] = status

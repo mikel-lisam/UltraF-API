@@ -1,6 +1,7 @@
 from ultraf import Application, HTTPException
 from ultraf.exceptions import UltraFException
 
+
 class PaymentRequired(UltraFException):
     status_code = 402
 

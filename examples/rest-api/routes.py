@@ -1,6 +1,6 @@
-from ultraf.routing import APIRouter
+from models import User
 from ultraf.exceptions import HTTPException
-from models import User, UserCreate
+from ultraf.routing import APIRouter
 
 router = APIRouter(prefix="/api")
 users: dict[int, User] = {}

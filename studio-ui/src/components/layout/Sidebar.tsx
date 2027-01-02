@@ -31,7 +31,7 @@ export function Sidebar({ onOpenPalette, onToggleActivity, collapsed, onToggleCo
     <aside className={`sidebar ${collapsed ? 'sidebar-collapsed' : ''}`} aria-label="Main navigation">
       <div className="brand">
         <span className="brand-mark">
-          <img src="/logo-mark.png" alt="Studio" />
+          <img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="Studio" />
         </span>
         {!collapsed && (
           <button

@@ -27,9 +27,9 @@ export function importStudioData(payload: StudioExportPayload) {
 }
 
 export function createBackup() {
-  return apiClient.post<{ created: boolean; path: string }>('/backups');
+  return apiClient.post<{ created: boolean; path: string; name: string }>('/backups');
 }
 
-export function restoreBackup(path: string) {
-  return apiClient.post<{ restored: boolean }>('/backups/restore', { path });
+export function restoreBackup(name = 'latest') {
+  return apiClient.post<{ restored: boolean; name: string }>('/backups/restore', { name });
 }

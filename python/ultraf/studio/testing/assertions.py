@@ -1,4 +1,6 @@
 """Assertion evaluation for Studio test runs."""
+import contextlib
+
 
 class AssertionFailure(AssertionError):
     pass
@@ -38,16 +40,35 @@ def evaluate(assertion: dict | object, response) -> bool:
         actual = response.text
     else:
         raise AssertionFailure(f"Unknown assertion type: {kind}")
-    if operator in {"contains", "includes"}:
-        passed = expected in actual
-    elif operator in {"not_equals", "ne"}:
-        passed = actual != expected
-    elif operator in {"greater_than", "gt"}:
-        passed = actual > expected
-    elif operator in {"less_than", "lt"}:
-        passed = actual < expected
-    else:
-        passed = actual == expected
+    # The Studio UI edits expected values as text, so a status assertion
+    # arrives as "200" rather than 200.  Coerce the expected value to the
+    # actual value's type when the shapes are obviously compatible instead
+    # of failing every comparison on type alone.
+    if isinstance(expected, str) and not isinstance(actual, str):
+        if isinstance(actual, bool):
+            if expected.strip().lower() in {"true", "false"}:
+                expected = expected.strip().lower() == "true"
+        elif isinstance(actual, int):
+            with contextlib.suppress(ValueError):
+                expected = int(expected.strip())
+        elif isinstance(actual, float):
+            with contextlib.suppress(ValueError):
+                expected = float(expected.strip())
+    try:
+        if operator in {"contains", "includes"}:
+            passed = actual is not None and expected in actual
+        elif operator in {"not_equals", "ne"}:
+            passed = actual != expected
+        elif operator in {"greater_than", "gt"}:
+            passed = actual is not None and actual > expected
+        elif operator in {"less_than", "lt"}:
+            passed = actual is not None and actual < expected
+        else:
+            passed = actual == expected
+    except TypeError as exc:
+        raise AssertionFailure(
+            f"Cannot compare {actual!r} {operator} {expected!r}: {exc}"
+        ) from exc
     if not passed:
         raise AssertionFailure(f"Expected {actual!r} {operator} {expected!r}")
     return True

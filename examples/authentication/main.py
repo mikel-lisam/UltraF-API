@@ -1,5 +1,5 @@
-from ultraf import Application
 from routes import router
+from ultraf import Application
 
 app = Application(title="Authentication example")
 app.include_router(router)

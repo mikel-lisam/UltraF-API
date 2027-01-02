@@ -133,11 +133,18 @@ class PerformanceRunner:
                 # the rest under the event loop.
                 await asyncio.sleep(0)
 
-        total_start = time.perf_counter()
         workers = [asyncio.create_task(worker()) for _ in range(virtual_users)]
+        total_start = time.perf_counter()
         try:
             if warmup > 0:
-                await asyncio.sleep(warmup)
+                await asyncio.sleep(min(float(warmup), 600.0))
+                # Warmup samples are discarded from every aggregate.
+                async with lock:
+                    counters["completed"] = 0
+                    counters["passed"] = 0
+                    counters["failed"] = 0
+                    latencies.clear()
+                total_start = time.perf_counter()
             await asyncio.sleep(duration)
         finally:
             stop.set()

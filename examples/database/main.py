@@ -1,7 +1,7 @@
-from ultraf import Application
-from ultraf.exceptions import HTTPException
 from database import engine, setup_database
 from models import NoteCreate
+from ultraf import Application
+from ultraf.exceptions import HTTPException
 
 app = Application(title="Database example")
 

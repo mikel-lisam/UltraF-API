@@ -1,6 +1,7 @@
 import asyncio
+
 from ultraf import Application
-from ultraf.responses import StreamingResponse, SSEResponse
+from ultraf.responses import SSEResponse, StreamingResponse
 
 app = Application(title="Streaming example")
 

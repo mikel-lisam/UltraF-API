@@ -1,9 +1,10 @@
 """Studio application factory and route registration."""
 import logging
+import os
 
 from ultraf._version import __version__ as _package_version
 from ultraf.application import Application
-from ultraf.responses import JSONResponse
+from ultraf.responses import JSONResponse, Response
 from ultraf.security.csrf import CSRFManager
 
 from . import routes
@@ -24,7 +25,32 @@ class StudioApplication(Application):
         self.target_app = target_app or Application(**kwargs)
         self.studio_config = config or StudioConfig()
         self.authenticator = authenticator
-        self.origin_policy = OriginPolicy(self.studio_config.allowed_origins)
+        if self.studio_config.authentication_required and self.authenticator is None:
+            # Build an authenticator from the environment so the documented
+            # production path works, otherwise fail fast instead of serving
+            # a Studio whose login endpoint can never succeed.
+            username = os.environ.get("ULTRAF_STUDIO_USERNAME", "")
+            password = os.environ.get("ULTRAF_STUDIO_PASSWORD", "")
+            if username and password:
+                self.authenticator = StudioAuthenticator(
+                    {username: password},
+                    signing_secret=os.environ.get(
+                        "ULTRAF_STUDIO_SECRET_KEY", self.studio_config.secret_key
+                    ),
+                )
+            else:
+                raise ValueError(
+                    "Studio authentication is required but no authenticator is "
+                    "configured. Pass authenticator=StudioAuthenticator({...}) "
+                    "to create_studio_app(), set ULTRAF_STUDIO_USERNAME and "
+                    "ULTRAF_STUDIO_PASSWORD, or set "
+                    "StudioConfig(authentication_required=False) for local "
+                    "development only."
+                )
+        self.origin_policy = OriginPolicy(
+            self.studio_config.allowed_origins,
+            self.studio_config.allowed_origin_patterns,
+        )
         self.store = store or StudioStore(
             self.studio_config.storage_path,
             max_history=self.studio_config.max_history,
@@ -38,6 +64,15 @@ class StudioApplication(Application):
             allowed_origins=self.studio_config.allowed_origins,
         ))
         super().__init__(title="UltraF Studio", version=_package_version, debug=False)
+        # This application *is* the Studio: disable self-delegation so
+        # /studio paths route here instead of mounting a nested Studio.
+        self._studio_spec = None
+        self._studio_app = None
+        self.studio = None
+        # Point the wrapped application at this Studio so embedded mounts
+        # (Application(studio=True), create_studio_app(app), ...) delegate.
+        if hasattr(self.target_app, "_studio_app"):
+            self.target_app._studio_app = self
         # Capture framework log records for the Studio logs view.  Attach to
         # both the UltraF framework logger and Uvicorn's access logger so the
         # exported logs include request/response records from a running server.
@@ -129,6 +164,8 @@ class StudioApplication(Application):
         self.get("/studio/logs", routes.logs)
         self.get("/studio/logs/export", routes.logs_export)
         self.get("/studio/settings", routes.settings)
+        self.put("/studio/settings", routes.update_settings_route)
+        self.get("/studio/runs", routes.list_runs)
         self.post("/studio/performance", routes.performance_run)
         self.get("/studio/export", routes.export_data)
         self.post("/studio/import", routes.import_data)
@@ -136,7 +173,7 @@ class StudioApplication(Application):
         self.post("/studio/backups/restore", routes.backup_restore)
         self.get("/studio/{asset_path:path}", routes.studio_asset)
 
-    async def handle(self, request):
+    async def handle(self, request) -> Response:
         # Route handlers need access to the Studio application state.
         request.state["studio"] = self
         # Application.handle uses request.app when handlers are invoked; attach it
@@ -156,7 +193,8 @@ class StudioApplication(Application):
         return await super().handle(request)
 
     async def close(self) -> None:
-        logging.getLogger("ultraf").removeHandler(self.log_buffer)
+        for name in self._log_buffer_loggers:
+            logging.getLogger(name).removeHandler(self.log_buffer)
         self.store.close()
 
 

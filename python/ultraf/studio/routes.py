@@ -1,4 +1,7 @@
 """HTTP route handlers for Studio."""
+from datetime import UTC
+from pathlib import Path
+
 from ultraf.exceptions import HTTPException
 from ultraf.responses import JSONResponse, Response
 
@@ -81,11 +84,43 @@ async def delete_saved_request(request):
 
 async def execute(request):
     app = request.app
-    result = await app.state.studio_executor.execute(await _json(request))
+    data = await _json(request)
+    # Resolve a selected Studio environment's variables server-side so the
+    # client does not have to ship secrets it never displays.
+    environment_id = data.get("environment_id")
+    if environment_id:
+        environment = app.state.studio_store.get_environment(environment_id)
+        if environment is not None:
+            merged = dict(environment.get("variables") or {})
+            merged.update(data.get("variables") or {})
+            data["variables"] = merged
+    mode = str(data.get("execution_mode") or "native").lower()
+    if mode == "browser":
+        from .execution.browser import BrowserExecutor
+
+        if not app.studio_config.browser_execution_enabled:
+            raise HTTPException(
+                400,
+                "Browser execution is disabled. Enable it with "
+                "StudioConfig(browser_execution_enabled=True).",
+            )
+        executor = BrowserExecutor(app.state.studio_executor.policy)
+    elif mode == "native":
+        if not app.studio_config.native_execution_enabled:
+            raise HTTPException(400, "Native execution is disabled")
+        executor = app.state.studio_executor
+    else:
+        raise HTTPException(400, f"Unknown execution mode: {mode}")
+    result = await executor.execute(data)
     # Redact sensitive values before the result is stored in history or
     # returned to the client.
     payload = redact_execution_result(result.to_dict())
-    app.state.studio_store.add_history(payload)
+    history_entry = dict(payload)
+    history_entry["kind"] = "execution"
+    history_entry["action"] = "execute"
+    history_entry["resource"] = f"{data.get('method', 'GET')} {data.get('url', '/')}"
+    history_entry["actor"] = "studio"
+    app.state.studio_store.add_history(history_entry)
     return JSONResponse(payload, status_code=200 if result.error is None else 502)
 
 async def list_tests(request):
@@ -112,7 +147,14 @@ async def run_test(request):
     response = result.response.to_dict() if result.response else None
     if response is not None:
         response = redact_execution_result(response)
+    request.app.state.studio_store.add_test_run({
+        "name": result.name,
+        "passed": bool(result.passed),
+        "error": result.error,
+        "assertions": result.assertions,
+    })
     return JSONResponse({"name": result.name, "passed": result.passed, "error": result.error,
+                         "assertions": result.assertions,
                          "response": response})
 
 async def list_history(request):
@@ -121,6 +163,14 @@ async def list_history(request):
     except (TypeError, ValueError):
         limit = 100
     return JSONResponse(history.list_history(request.app.state.studio_store, limit))
+
+async def list_runs(request):
+    try:
+        limit = int(request.query_params.get("limit", 100))
+    except (TypeError, ValueError):
+        limit = 100
+    return JSONResponse(request.app.state.studio_store.list_test_runs(limit))
+
 
 async def openapi(request):
     from ..openapi import OpenAPIGenerator
@@ -184,25 +234,53 @@ async def settings(request):
     return JSONResponse(get_settings(request.app.state.studio_config))
 
 
+async def update_settings_route(request):
+    """Apply a partial settings update to the live Studio config."""
+    from .api.settings import get_settings, update_settings
+
+    app = request.app
+    data = await _json(request)
+    if not isinstance(data, dict):
+        raise HTTPException(400, "Settings update must be an object")
+    if data.get("authentication_required") is True and app.authenticator is None:
+        raise HTTPException(
+            400,
+            "Cannot enable authentication: no Studio authenticator is configured",
+        )
+    try:
+        update_settings(app.studio_config, data)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(400, str(exc)) from exc
+    # Keep a live CSRF manager in sync if the signing secret changed.
+    if "secret_key" in data:
+        from ultraf.security.csrf import CSRFManager
+
+        app.csrf = CSRFManager(app.studio_config.secret_key)
+        app.state.studio_csrf = app.csrf
+    return JSONResponse(get_settings(app.studio_config))
+
+
 async def performance_run(request):
     from .performance import PerformanceRunner
     data = await _json(request)
     runner = PerformanceRunner(request.app.state.studio_executor)
+    try:
+        virtual_users = int(data.get("virtual_users", 10))
+        duration = float(data.get("duration", 5.0))
+        warmup = float(data.get("warmup", 0.0))
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(400, "virtual_users, duration and warmup must be numbers") from exc
     result = await runner.run(
         data.get("request", data),
-        virtual_users=int(data.get("virtual_users", 10)),
-        duration=float(data.get("duration", 5.0)),
-        warmup=float(data.get("warmup", 0.0)),
+        virtual_users=virtual_users,
+        duration=duration,
+        warmup=warmup,
     )
     return JSONResponse(result.to_dict())
 
 
 async def export_data(request):
     store = request.app.state.studio_store
-    backup = request.app.state.studio_backups
-    path = backup.create("/tmp/ultraf-studio-export.json")
-    import json as _json
-    from pathlib import Path as _Path
     payload = {
         "format": "ultraf-studio-export",
         "version": 1,
@@ -211,38 +289,70 @@ async def export_data(request):
         "requests": store.list_requests(),
         "tests": store.list_tests(),
     }
-    _Path(path).write_text(_json.dumps(payload, indent=2), encoding="utf-8")
     return JSONResponse(payload)
 
 
 async def import_data(request):
     data = await _json(request)
+    if not isinstance(data, dict):
+        raise HTTPException(400, "Import payload must be an object")
     store = request.app.state.studio_store
     created = {"collections": 0, "environments": 0, "requests": 0, "tests": 0}
-    for collection in data.get("collections", []):
-        store.save_collection(collection)
-        created["collections"] += 1
-    for environment in data.get("environments", []):
-        store.save_environment(environment)
-        created["environments"] += 1
-    for request_def in data.get("requests", []):
-        store.save_request(request_def)
-        created["requests"] += 1
-    for test in data.get("tests", []):
-        store.save_test(test)
-        created["tests"] += 1
+    sections = (
+        ("collections", store.save_collection),
+        ("environments", store.save_environment),
+        ("requests", store.save_request),
+        ("tests", store.save_test),
+    )
+    for key, save in sections:
+        items = data.get(key, [])
+        if not isinstance(items, list):
+            raise HTTPException(400, f"Import section {key!r} must be a list")
+        for item in items:
+            if not isinstance(item, dict):
+                raise HTTPException(400, f"Import section {key!r} items must be objects")
+            save(item)
+            created[key] += 1
     return JSONResponse({"imported": created}, status_code=201)
 
 
+def _backups_dir(request) -> Path:
+    config = request.app.studio_config
+    directory: Path = config.backups_dir()
+    return directory
+
+
 async def backup_create(request):
+    from datetime import datetime
+
     backup = request.app.state.studio_backups
-    path = backup.create("/tmp/ultraf-studio-backup.json")
-    return JSONResponse({"created": True, "path": path})
+    stamp = datetime.now(UTC).strftime("%Y%m%d%H%M%S")
+    destination = _backups_dir(request) / f"ultraf-studio-backup-{stamp}.db"
+    path = backup.create(destination)
+    return JSONResponse({"created": True, "path": path, "name": destination.name})
 
 
 async def backup_restore(request):
     data = await _json(request)
     backup = request.app.state.studio_backups
     store = request.app.state.studio_store
-    backup.restore(data.get("path", "/tmp/ultraf-studio-backup.json"), store)
-    return JSONResponse({"restored": True})
+    backups_dir = _backups_dir(request).resolve()
+    requested = str(data.get("name") or data.get("path") or "latest")
+    if requested == "latest":
+        candidates = sorted(backups_dir.glob("ultraf-studio-backup-*.db"))
+        if not candidates:
+            raise HTTPException(404, "No backup available to restore")
+        source = candidates[-1]
+    else:
+        # Only a bare file name inside the backups directory is accepted;
+        # absolute paths and traversal are refused outright.
+        source = (backups_dir / Path(requested).name).resolve()
+        if source.parent != backups_dir or not source.is_file():
+            raise HTTPException(404, "Backup not found")
+    try:
+        backup.restore(source, store)
+    except FileNotFoundError as exc:
+        raise HTTPException(404, "Backup not found") from exc
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return JSONResponse({"restored": True, "name": source.name})

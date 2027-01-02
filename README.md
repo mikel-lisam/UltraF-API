@@ -87,6 +87,9 @@ python -m venv .venv
 . .venv/bin/activate
 
 # 2. Install with development dependencies
+# (editable installs build the native extension via maturin and therefore
+#  require a Rust toolchain; for Python-only development, install the
+#  runtime dependencies and use PYTHONPATH=python instead)
 pip install -e '.[dev]'
 
 # 3. Build the Studio web assets
@@ -150,7 +153,7 @@ The Studio provides:
 - **Observatory** — Application logs, execution events, and request timeline diagnostics
 - **Workspace persistence** — SQLite-backed storage with backup and restore
 
-Start the Studio alongside your app with `ultraf dev` or `ultraf run`. The server logs will indicate the exact Studio URL on startup.
+Start the Studio alongside your app with `ultraf dev` (auto-mounted in development mode) or `ultraf run --studio` (production mode). The server logs will indicate the exact Studio URL on startup.
 
 ## Testing
 

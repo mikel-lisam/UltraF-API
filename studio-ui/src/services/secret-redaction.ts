@@ -2,10 +2,10 @@ const sensitive = /(password|token|secret|authorization|cookie|api[_-]?key|crede
 
 export function isSensitiveKey(key: string): boolean { return sensitive.test(key); }
 
-export function maskSecret(value: string, visible = 4): string {
+export function maskSecret(value: string): string {
   if (!value) return '';
-  if (value.length <= visible) return '•'.repeat(value.length);
-  return `${value.slice(0, visible)}${'•'.repeat(Math.max(4, value.length - visible))}`;
+  // Never reveal any characters of the secret — only that one exists.
+  return '•'.repeat(Math.min(Math.max(value.length, 4), 12));
 }
 
 export function redactSecrets<T>(value: T): T {

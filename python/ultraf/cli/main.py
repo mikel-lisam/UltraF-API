@@ -19,6 +19,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--host", default=os.getenv("ULTRAF_HOST", "127.0.0.1"))
     run.add_argument("--port", type=int, default=os.getenv("ULTRAF_PORT", "8000"))
     run.add_argument("--workers", type=int, default=os.getenv("ULTRAF_WORKERS", "1"))
+    run.add_argument("--studio", action="store_true",
+                     help="Mount the Studio UI/API under /studio (production config)")
     run.add_argument("--log-level", default=os.getenv("ULTRAF_LOG_LEVEL", "info"))
 
     dev = subparsers.add_parser("dev", help="Run a development server")
@@ -26,6 +28,8 @@ def build_parser() -> argparse.ArgumentParser:
     dev.add_argument("--host", default=os.getenv("ULTRAF_HOST", "127.0.0.1"))
     dev.add_argument("--port", type=int, default=os.getenv("ULTRAF_PORT", "8000"))
     dev.add_argument("--reload", action="store_true")
+    dev.add_argument("--no-studio", action="store_true",
+                     help="Do not mount the Studio UI/API under /studio")
     dev.add_argument("--log-level", default=os.getenv("ULTRAF_LOG_LEVEL", "info"))
 
     create = subparsers.add_parser("create", help="Create a project")
@@ -78,6 +82,7 @@ def main(argv=None) -> int:
                 args.port,
                 args.workers,
                 log_level=args.log_level,
+                studio=args.studio,
             )
         elif args.command == "dev":
             from .commands.dev import run as dev_command
@@ -88,6 +93,7 @@ def main(argv=None) -> int:
                 args.port,
                 args.reload,
                 log_level=args.log_level,
+                studio=not args.no_studio,
             )
         elif args.command == "create":
             from .commands.create import run as create_command

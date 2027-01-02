@@ -24,6 +24,10 @@ def asset_path(name: str) -> Path:
     return _within(ASSETS_DIR, name)
 
 
+def _index_path() -> Path:
+    return asset_path("index.html")
+
+
 def get_asset(name: str) -> Response:
     try:
         path = asset_path(name)
@@ -32,9 +36,23 @@ def get_asset(name: str) -> Response:
 
         raise HTTPException(404, "Asset not found") from exc
     if not path.is_file():
-        from ultraf.exceptions import HTTPException
+        # SPA fallback: extensionless paths under /studio are client-side
+        # routes (e.g. /studio/explorer), so serve the app shell instead of
+        # a JSON 404.  Paths that look like files still 404 honestly.
+        if Path(name).suffix:
+            from ultraf.exceptions import HTTPException
 
-        raise HTTPException(404, "Asset not found")
+            raise HTTPException(404, "Asset not found")
+        fallback: Path | None
+        try:
+            fallback = _index_path()
+        except (ValueError, OSError):
+            fallback = None
+        if fallback is None or not fallback.is_file():
+            from ultraf.exceptions import HTTPException
+
+            raise HTTPException(404, "Asset not found")
+        path = fallback
     return Response(path.read_bytes(), media_type=mimetypes.guess_type(path.name)[0] or "application/octet-stream")
 
 

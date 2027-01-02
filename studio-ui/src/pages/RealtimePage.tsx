@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { webSocketClient } from '../services/websocket-client';
+import { webSocketClient, type WebSocketEvent } from '../services/websocket-client';
 import { ErrorState } from '../components/common/ErrorState';
 import { EmptyState } from '../components/common/EmptyState';
 import { StatusBadge } from '../components/common/StatusBadge';
 
 interface RealtimeMessage {
-  direction: 'sent' | 'received';
+  direction: 'sent' | 'received' | 'system';
   timestamp: string;
   content: string;
 }
@@ -13,51 +13,66 @@ interface RealtimeMessage {
 export function RealtimePage() {
   const [url, setUrl] = useState('/ws');
   const [connected, setConnected] = useState(false);
+  const [connecting, setConnecting] = useState(false);
   const [messages, setMessages] = useState<RealtimeMessage[]>([]);
   const [draft, setDraft] = useState('{"type":"ping"}');
   const [error, setError] = useState<string | null>(null);
-  const connectedRef = useRef(false);
+  const urlRef = useRef(url);
+  urlRef.current = url;
 
+  const push = (direction: RealtimeMessage['direction'], content: string) => {
+    setMessages((items) => [
+      ...items.slice(-200),
+      { direction, timestamp: new Date().toLocaleTimeString(), content },
+    ]);
+  };
+
+  // Connection state follows the socket lifecycle events — 'Connected' is
+  // shown only after the handshake actually succeeds, never optimistically.
   useEffect(() => {
-    const handler = (event: unknown) => {
-      setMessages((items) => [
-        ...items.slice(-200),
-        { direction: 'received', timestamp: new Date().toLocaleTimeString(), content: JSON.stringify(event) },
-      ]);
+    const handler = (event: WebSocketEvent) => {
+      if (event.type === 'open') {
+        setConnecting(false);
+        setConnected(true);
+        setError(null);
+        push('system', `Connected to ${urlRef.current}`);
+      } else if (event.type === 'close') {
+        setConnecting(false);
+        setConnected(false);
+        push('system', `Connection closed (code ${event.code ?? '?'})`);
+      } else if (event.type === 'error') {
+        setConnecting(false);
+        setError(event.message ?? 'WebSocket connection failed');
+      } else {
+        push('received', JSON.stringify(event.data ?? event));
+      }
     };
     return webSocketClient.onEvent(handler);
   }, []);
 
   const connect = () => {
     setError(null);
+    setConnecting(true);
+    push('system', `Connecting to ${url}…`);
     try {
       webSocketClient.connect(url);
-      setConnected(true);
-      connectedRef.current = true;
-      setMessages((items) => [
-        ...items,
-        { direction: 'sent', timestamp: new Date().toLocaleTimeString(), content: `Connected to ${url}` },
-      ]);
     } catch (cause) {
+      setConnecting(false);
       setError(cause instanceof Error ? cause.message : 'Connection failed');
-      setConnected(false);
     }
   };
 
   const disconnect = () => {
     webSocketClient.close();
+    setConnecting(false);
     setConnected(false);
-    connectedRef.current = false;
   };
 
   const send = () => {
     if (!connected) return;
     try {
       webSocketClient.send(draft);
-      setMessages((items) => [
-        ...items.slice(-200),
-        { direction: 'sent', timestamp: new Date().toLocaleTimeString(), content: draft },
-      ]);
+      push('sent', draft);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Send failed');
     }
@@ -72,8 +87,10 @@ export function RealtimePage() {
             <p>Test WebSocket connections, inspect messages, and monitor connection lifecycle.</p>
           </div>
           <div className="row" style={{ gap: '0.5rem' }}>
-            <StatusBadge status={connected ? 'success' : 'warning'} />
-            <span className="text-sm muted">{connected ? 'Connected' : 'Disconnected'}</span>
+            <StatusBadge status={connected ? 'success' : connecting ? 'info' : 'warning'} />
+            <span className="text-sm muted">
+              {connected ? 'Connected' : connecting ? 'Connecting…' : 'Disconnected'}
+            </span>
           </div>
         </div>
       </header>
@@ -88,7 +105,9 @@ export function RealtimePage() {
             </label>
             <div className="row">
               {!connected ? (
-                <button className="primary" type="button" onClick={connect}>Connect</button>
+                <button className="primary" type="button" onClick={connect} disabled={connecting}>
+                  {connecting ? 'Connecting…' : 'Connect'}
+                </button>
               ) : (
                 <button className="danger" type="button" onClick={disconnect}>Disconnect</button>
               )}
@@ -114,7 +133,7 @@ export function RealtimePage() {
                 <div key={index} className="activity-event" style={{ borderBottom: '1px solid var(--color-border)' }}>
                   <span className="text-mono text-sm" style={{ overflowWrap: 'anywhere' }}>{message.content}</span>
                   <span className="row" style={{ gap: '0.4rem' }}>
-                    <StatusBadge status={message.direction === 'sent' ? 'info' : 'success'} />
+                    <StatusBadge status={message.direction === 'sent' ? 'info' : message.direction === 'system' ? 'warning' : 'success'} />
                     <span className="muted text-sm">{message.timestamp}</span>
                   </span>
                 </div>

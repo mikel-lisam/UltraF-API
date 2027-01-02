@@ -1,6 +1,7 @@
 """WSGI adapter for UltraF applications."""
 import asyncio
 import threading
+from collections.abc import AsyncIterable
 from http import HTTPStatus
 
 from ultraf.responses import JSONResponse
@@ -70,6 +71,11 @@ class WSGIAdapter:
         loop = self._ensure_loop()
         future = asyncio.run_coroutine_threadsafe(self.app.handle(request), loop)
         response = future.result()
+        if isinstance(getattr(response, "body_iterator", None), AsyncIterable):
+            collect = getattr(response, "collect_body", None)
+            if collect is not None:
+                collected = asyncio.run_coroutine_threadsafe(collect(), loop)
+                response.body = collected.result()
         status, headers, content = response_to_wsgi(response)
         start_response(f"{status} {HTTPStatus(status).phrase}", headers)
         return [content]

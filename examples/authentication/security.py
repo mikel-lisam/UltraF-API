@@ -1,5 +1,5 @@
 """Password and token helpers for the authentication example."""
-from ultraf.security import hash_password, verify_password, JWT
+from ultraf.security import JWT, hash_password, verify_password
 
 SECRET = "example-only-secret-change-in-production"
 tokens = JWT(SECRET)

@@ -3,11 +3,12 @@ import asyncio
 import json
 import time
 from urllib.error import HTTPError
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 from urllib.request import Request as URLRequest
 
 from .base import BaseExecutor
+from .native import apply_authentication, interpolate, substitute_path_parameters
 from .policy import ExecutionPolicy
 from .result import ExecutionResult
 
@@ -37,13 +38,27 @@ class BrowserExecutor(BaseExecutor):
             return ExecutionResult(error="Browser execution is disabled")
         started = time.perf_counter()
         try:
-            policy.validate(request.get("url", ""))
-            body = request.get("body")
+            variables = request.get("variables") or {}
+            url = substitute_path_parameters(
+                str(interpolate(request.get("url", ""), variables)),
+                request.get("pathParameters") or request.get("path_parameters") or {},
+            )
+            if not urlsplit(url).netloc:
+                return ExecutionResult(
+                    error="Browser execution requires an absolute URL",
+                    elapsed_ms=(time.perf_counter() - started) * 1000,
+                )
+            policy.validate(url)
+            body = interpolate(request.get("body"), variables)
             if isinstance(body, (dict, list)):
                 body = json.dumps(body).encode()
             elif isinstance(body, str):
                 body = body.encode()
-            req = URLRequest(request["url"], data=body, headers=request.get("headers") or {},
+            headers = apply_authentication(
+                dict(interpolate(request.get("headers") or {}, variables)),
+                interpolate(request.get("authentication"), variables),
+            )
+            req = URLRequest(url, data=body, headers=headers,
                              method=request.get("method", "GET"))
             opener = build_opener(_RevalidatingRedirectHandler(policy))
 

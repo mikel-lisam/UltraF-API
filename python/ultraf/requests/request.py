@@ -1,12 +1,15 @@
 """HTTP request object used by routes and test clients."""
 from collections.abc import Iterable, Mapping
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import urlsplit
 
 from .cookies import parse_cookies
-from .forms import MultipartParseError, parse_form, parse_multipart
+from .forms import parse_form, parse_multipart
 from .headers import Headers
 from .query import QueryParams
+
+if TYPE_CHECKING:
+    from ultraf.security.trusted_proxies import TrustedProxies
 
 
 class Request:
@@ -33,7 +36,7 @@ class Request:
         # Forwarded-header trust is configured by the application. Defaults
         # to trusting no proxies so X-Forwarded-* headers are ignored unless
         # the application explicitly declares its reverse proxies.
-        self._trusted_proxies = None
+        self._trusted_proxies: TrustedProxies | None = None
 
     @property
     def client_host(self) -> str | None:
@@ -64,7 +67,8 @@ class Request:
         if self._forwarded_headers_trusted():
             forwarded = self.headers.get("x-forwarded-proto")
             if forwarded:
-                return forwarded.split(",")[0].strip()
+                forwarded_str: str = str(forwarded)
+                return forwarded_str.split(",")[0].strip()
         return cast(str, urlsplit(self.url).scheme or "http")
 
     async def body(self) -> bytes:

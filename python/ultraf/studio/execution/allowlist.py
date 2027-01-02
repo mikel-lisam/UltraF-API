@@ -9,17 +9,22 @@ class Allowlist:
 
     def allows(self, url: str) -> bool:
         parsed = urlsplit(url)
-        if parsed.scheme not in {"http", "https"} and parsed.scheme == "":
-            return True
-        if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        # Relative references (no scheme, no host) stay in-process.
+        if not parsed.hostname:
+            return parsed.scheme in {"", "http", "https"}
+        if parsed.scheme not in {"http", "https", ""}:
             return False
         if self.allowed_hosts and parsed.hostname not in self.allowed_hosts:
             return False
-        origin = f"{parsed.scheme}://{parsed.netloc}"
+        if "*" in self.allowed_origins:
+            return True
+        scheme = parsed.scheme or "https"
+        origin = f"{scheme}://{parsed.netloc}"
         return not self.allowed_origins or origin in self.allowed_origins
 
     def require(self, url: str) -> str:
         if not self.allows(url):
             from ..exceptions import StudioPermissionDenied
+
             raise StudioPermissionDenied("Request destination is not allowed")
         return url

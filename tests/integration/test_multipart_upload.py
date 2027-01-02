@@ -25,7 +25,7 @@ def test_parse_multipart_text_and_files():
         f"--{boundary}\r\n"
         'Content-Disposition: form-data; name="avatar"; filename="a.png"\r\n'
         "Content-Type: image/png\r\n\r\n"
-    ).encode("utf-8") + file_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    ).encode() + file_bytes + f"\r\n--{boundary}--\r\n".encode()
 
     content_type = f"multipart/form-data; boundary={boundary}"
     fields, files = parse_multipart(body, content_type)
@@ -44,7 +44,7 @@ def test_multipart_missing_boundary_raises():
 
     try:
         parse_multipart(b"some body", "multipart/form-data")
-        assert False, "Expected MultipartParseError"
+        raise AssertionError("Expected MultipartParseError")
     except MultipartParseError:
         pass
 
@@ -63,7 +63,7 @@ def test_request_form_multipart_returns_text_fields():
         "alice\r\n"
         f"--{boundary}\r\n"
         'Content-Disposition: form-data; name="avatar"; filename="a.png"\r\n\r\n'
-    ).encode("utf-8") + file_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    ).encode() + file_bytes + f"\r\n--{boundary}--\r\n".encode()
     request = Request(
         "POST",
         body=body,
@@ -86,7 +86,7 @@ def test_upload_file_annotation_injects_parsed_file():
         f"--{boundary}\r\n"
         'Content-Disposition: form-data; name="avatar"; filename="pic.jpg"\r\n'
         "Content-Type: image/jpeg\r\n\r\n"
-    ).encode("utf-8") + b"JPEGDATA" + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    ).encode() + b"JPEGDATA" + f"\r\n--{boundary}--\r\n".encode()
 
     client = TestClient(app)
     try:

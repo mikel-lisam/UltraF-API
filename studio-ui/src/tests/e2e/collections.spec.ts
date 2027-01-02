@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('collections page renders', async ({ page }) => {
   await page.route('**/studio/collections', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));

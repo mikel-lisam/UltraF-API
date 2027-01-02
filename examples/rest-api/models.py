@@ -1,5 +1,6 @@
 from ultraf.models import BaseModel, Field
 
+
 class UserCreate(BaseModel):
     name: str = Field(..., description="Display name")
     email: str = Field(..., description="Email address")

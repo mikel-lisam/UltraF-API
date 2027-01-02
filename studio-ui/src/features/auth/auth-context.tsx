@@ -4,6 +4,8 @@ import { clearAuth, getAuth, isAuthenticated, login as loginRequest, logout as l
 
 interface AuthState {
   authenticated: boolean;
+  /** Whether the backend enforces authentication (drives the Log out button). */
+  authenticationRequired: boolean;
   /** True while the backend settings are still being checked. */
   loading: boolean;
   login: (username: string, password: string) => Promise<void>;
@@ -12,6 +14,7 @@ interface AuthState {
 
 export const AuthContext = createContext<AuthState>({
   authenticated: false,
+  authenticationRequired: false,
   loading: true,
   login: async () => undefined,
   logout: () => undefined,
@@ -58,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ authenticated, loading: authenticationRequired === null, login, logout }),
+    () => ({ authenticated, authenticationRequired: authenticationRequired === true, loading: authenticationRequired === null, login, logout }),
     [authenticated, authenticationRequired, login, logout],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

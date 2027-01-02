@@ -39,6 +39,7 @@
   --color-foreground: #161a26;
   --color-foreground-2: #3a4152;
   --color-muted: #6b7488;
+  --color-muted-soft: rgba(107, 116, 136, 0.12);
   --color-border: rgba(20, 30, 60, 0.12);
   --color-border-strong: rgba(20, 30, 60, 0.2);
 
@@ -90,6 +91,7 @@
   --color-foreground: #eef1f8;
   --color-foreground-2: #b8c0d4;
   --color-muted: #828da0;
+  --color-muted-soft: rgba(130, 141, 160, 0.18);
   --color-border: rgba(120, 140, 200, 0.14);
   --color-border-strong: rgba(120, 140, 200, 0.26);
 

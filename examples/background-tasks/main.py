@@ -1,6 +1,6 @@
+from tasks import generate_report, send_welcome_email
 from ultraf import Application, Response
 from ultraf.background import BackgroundTasks
-from tasks import send_welcome_email, generate_report
 
 app = Application(title="Background tasks example")
 

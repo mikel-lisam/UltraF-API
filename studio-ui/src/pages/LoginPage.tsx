@@ -26,7 +26,7 @@ export function LoginPage() {
       <form className="login-card" onSubmit={onSubmit}>
         <div className="row" style={{ justifyContent: 'center', marginBottom: '0.5rem' }}>
           <span className="brand-mark" style={{ width: '4rem', height: '4rem' }}>
-            <img src="/logo-mark.png" alt="Studio" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+            <img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="Studio" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           </span>
         </div>
         <div style={{ textAlign: 'center' }}>
