@@ -1,4 +1,8 @@
 import { Link } from 'react-router-dom';
+import {
+  Activity, Compass, FlaskConical, Gauge, Globe, Layers, Radio, Send,
+  type LucideIcon,
+} from 'lucide-react';
 import { useCollections } from '../hooks/useCollections';
 import { useEnvironments } from '../hooks/useEnvironments';
 import { useTests } from '../hooks/useTests';
@@ -10,15 +14,15 @@ export function DashboardPage() {
   const tests = useTests();
   const routes = useRoutes();
 
-  const quickLinks = [
-    { to: '/explorer', title: 'API Explorer', icon: '⌘', desc: 'Discover endpoints, inspect schemas, and explore your API surface.' },
-    { to: '/client', title: 'API Client', icon: '⇄', desc: 'Build and send requests with native or browser execution.' },
-    { to: '/collections', title: 'Collections', icon: '☰', desc: 'Organize requests into reusable, shareable collections.' },
-    { to: '/environments', title: 'Environments', icon: '⚙', desc: 'Manage variables and secrets for local, dev, staging, and prod.' },
-    { to: '/tests', title: 'Test Center', icon: '✓', desc: 'Build visual tests, run them, and inspect results.' },
-    { to: '/performance', title: 'Performance Lab', icon: '⏱', desc: 'Run load tests and measure latency, throughput, and errors.' },
-    { to: '/realtime', title: 'Realtime Lab', icon: '⚡', desc: 'Test WebSocket connections and inspect live messages.' },
-    { to: '/observatory', title: 'Observatory', icon: '◉', desc: 'Inspect logs, events, and request diagnostics.' },
+  const quickLinks: { to: string; title: string; Icon: LucideIcon; desc: string }[] = [
+    { to: '/explorer', title: 'API Explorer', Icon: Compass, desc: 'Discover endpoints, inspect schemas, and explore your API surface.' },
+    { to: '/client', title: 'API Client', Icon: Send, desc: 'Build and send requests with native or browser execution.' },
+    { to: '/collections', title: 'Collections', Icon: Layers, desc: 'Organize requests into reusable, shareable collections.' },
+    { to: '/environments', title: 'Environments', Icon: Globe, desc: 'Manage variables and secrets for local, dev, staging, and prod.' },
+    { to: '/tests', title: 'Test Center', Icon: FlaskConical, desc: 'Build visual tests, run them, and inspect results.' },
+    { to: '/performance', title: 'Performance Lab', Icon: Gauge, desc: 'Run load tests and measure latency, throughput, and errors.' },
+    { to: '/realtime', title: 'Realtime Lab', Icon: Radio, desc: 'Test WebSocket connections and inspect live messages.' },
+    { to: '/observatory', title: 'Observatory', Icon: Activity, desc: 'Inspect logs, events, and request diagnostics.' },
   ];
 
   return (
@@ -56,12 +60,10 @@ export function DashboardPage() {
       <div className="card-grid">
         {quickLinks.map((link) => (
           <Link key={link.to} className="card" to={link.to}>
-            <div className="row" style={{ marginBottom: '0.6rem' }}>
-              <span className="brand-mark" style={{ width: '2.4rem', height: '2.4rem' }}>
-                <span style={{ display: 'grid', placeItems: 'center', width: '100%', height: '100%', fontSize: '1.1rem' }}>{link.icon}</span>
-              </span>
-              <h3 style={{ margin: 0 }}>{link.title}</h3>
-            </div>
+            <span className="quick-icon" aria-hidden>
+              <link.Icon size={20} />
+            </span>
+            <h3 style={{ margin: '0.7rem 0 0.3rem' }}>{link.title}</h3>
             <p className="muted" style={{ margin: 0 }}>{link.desc}</p>
           </Link>
         ))}

@@ -1,22 +1,74 @@
 import { NavLink } from 'react-router-dom';
+import {
+  Activity,
+  Braces,
+  ChevronsLeft,
+  ChevronsRight,
+  Command,
+  Compass,
+  FlaskConical,
+  Gauge,
+  Globe,
+  History,
+  Layers,
+  LayoutDashboard,
+  ListChecks,
+  Radio,
+  Route,
+  ScrollText,
+  Send,
+  Settings,
+  Workflow,
+  type LucideIcon,
+} from 'lucide-react';
 
-const links: { to: string; label: string; icon: string; end?: boolean }[] = [
-  { to: '/', label: 'Dashboard', icon: '◆', end: true },
-  { to: '/explorer', label: 'API Explorer', icon: '⌘' },
-  { to: '/client', label: 'API Client', icon: '⇄' },
-  { to: '/collections', label: 'Collections', icon: '☰' },
-  { to: '/environments', label: 'Environments', icon: '⚙' },
-  { to: '/tests', label: 'Test Center', icon: '✓' },
-  { to: '/visual-builder', label: 'Visual Builder', icon: '▦' },
-  { to: '/performance', label: 'Performance Lab', icon: '⏱' },
-  { to: '/realtime', label: 'Realtime Lab', icon: '⚡' },
-  { to: '/observatory', label: 'Observatory', icon: '◉' },
-  { to: '/routes', label: 'Routes', icon: '↦' },
-  { to: '/schemas', label: 'Schemas', icon: '{ }' },
-  { to: '/runs', label: 'Runs & Reports', icon: '↻' },
-  { to: '/activity', label: 'Activity', icon: '≡' },
-  { to: '/logs', label: 'Logs', icon: '≣' },
-  { to: '/settings', label: 'Settings', icon: '⚒' },
+interface NavItem {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  end?: boolean;
+}
+
+interface NavSection {
+  title: string;
+  items: NavItem[];
+}
+
+const NAV: NavSection[] = [
+  {
+    title: 'Overview',
+    items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }],
+  },
+  {
+    title: 'Build',
+    items: [
+      { to: '/explorer', label: 'API Explorer', icon: Compass },
+      { to: '/client', label: 'API Client', icon: Send },
+      { to: '/collections', label: 'Collections', icon: Layers },
+      { to: '/environments', label: 'Environments', icon: Globe },
+    ],
+  },
+  {
+    title: 'Test',
+    items: [
+      { to: '/tests', label: 'Test Center', icon: FlaskConical },
+      { to: '/visual-builder', label: 'Visual Builder', icon: Workflow },
+      { to: '/runs', label: 'Runs & Reports', icon: History },
+    ],
+  },
+  {
+    title: 'Operate',
+    items: [
+      { to: '/performance', label: 'Performance Lab', icon: Gauge },
+      { to: '/realtime', label: 'Realtime Lab', icon: Radio },
+      { to: '/observatory', label: 'Observatory', icon: Activity },
+      { to: '/routes', label: 'Routes', icon: Route },
+      { to: '/schemas', label: 'Schemas', icon: Braces },
+      { to: '/activity', label: 'Activity', icon: ListChecks },
+      { to: '/logs', label: 'Logs', icon: ScrollText },
+      { to: '/settings', label: 'Settings', icon: Settings },
+    ],
+  },
 ];
 
 interface SidebarProps {
@@ -30,57 +82,65 @@ export function Sidebar({ onOpenPalette, onToggleActivity, collapsed, onToggleCo
   return (
     <aside className={`sidebar ${collapsed ? 'sidebar-collapsed' : ''}`} aria-label="Main navigation">
       <div className="brand">
-        <span className="brand-mark">
-          <img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="Studio" />
-        </span>
+        <img className="brand-logo" src={`${import.meta.env.BASE_URL}logo-emblem.png`} alt="UltraF" />
         {!collapsed && (
-          <button
-            className="collapse-btn"
-            type="button"
-            onClick={onToggleCollapse}
-            aria-label="Collapse sidebar"
-            title="Collapse sidebar"
-          >
-            ⟨
-          </button>
+          <span className="brand-word">
+            UltraF<span className="brand-word-sub">Studio</span>
+          </span>
         )}
-        {collapsed && (
-          <button
-            className="collapse-btn"
-            type="button"
-            onClick={onToggleCollapse}
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
-          >
-            ⟩
-          </button>
-        )}
+        <button
+          className="collapse-btn"
+          type="button"
+          onClick={onToggleCollapse}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {collapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
+        </button>
       </div>
       <nav>
-        <ul>
-          {links.map((link) => (
-            <li key={link.to}>
-              <NavLink to={link.to} end={link.end} title={link.label}>
-                <span className="nav-icon" aria-hidden>{link.icon}</span>
-                {!collapsed && <span className="nav-label">{link.label}</span>}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
+        {NAV.map((section) => (
+          <div className="nav-section" key={section.title}>
+            {!collapsed && <div className="nav-section-title">{section.title}</div>}
+            <ul>
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.to}>
+                    <NavLink to={item.to} end={item.end} title={item.label}>
+                      <Icon className="nav-icon" size={18} strokeWidth={2} />
+                      {!collapsed && <span className="nav-label">{item.label}</span>}
+                    </NavLink>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
-      {!collapsed && (
-        <div className="sidebar-footer">
-          <button className="ghost sm" type="button" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={onOpenPalette}>
-            ⌘ Command palette
-          </button>
-          {onToggleActivity && (
-            <button className="ghost sm" type="button" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={onToggleActivity}>
-              ≡ Activity
-            </button>
+      <div className="sidebar-footer">
+        <button className="footer-btn" type="button" onClick={onOpenPalette} title="Command palette (Ctrl/⌘+K)">
+          <Command size={16} />
+          {!collapsed && (
+            <>
+              <span>Command palette</span>
+              <kbd>⌘K</kbd>
+            </>
           )}
-          <span className="studio-tag">Studio · v0.1</span>
-        </div>
-      )}
+        </button>
+        {onToggleActivity && (
+          <button className="footer-btn" type="button" onClick={onToggleActivity} title="Activity panel (Ctrl/⌘+J)">
+            <Activity size={16} />
+            {!collapsed && (
+              <>
+                <span>Activity</span>
+                <kbd>⌘J</kbd>
+              </>
+            )}
+          </button>
+        )}
+        {!collapsed && <span className="studio-tag">UltraF Studio · v0.1</span>}
+      </div>
     </aside>
   );
 }

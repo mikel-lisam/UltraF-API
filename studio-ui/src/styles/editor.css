@@ -9,7 +9,7 @@
 .test-inspector,
 .test-canvas {
   padding: 1.4rem;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--color-surface-glass-strong);
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
@@ -27,9 +27,10 @@
   flex-wrap: wrap;
   gap: 0.65rem;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   margin: 0.85rem 0;
 }
+.request-actions { justify-content: flex-end; }
 
 .request-line .url-input { flex: 1; display: flex; gap: 0.65rem; }
 .request-line input { flex: 1; min-width: 12rem; }
@@ -39,7 +40,7 @@
 .code-editor textarea {
   min-height: 8rem;
   resize: vertical;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
 }
 
 .json-viewer,
@@ -47,7 +48,7 @@
   overflow: auto;
   max-height: 32rem;
   padding: 1rem;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-background-2);
   border: 1px solid var(--capsule-border);
   white-space: pre-wrap;
@@ -67,7 +68,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
   margin: 0.5rem 0;
   text-align: left;
   padding: 0.75rem 1rem;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   border: 1px solid var(--capsule-border);
   background: var(--color-surface-glass-strong);
   cursor: pointer;
@@ -81,7 +82,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 /* Copy button pill */
 .copy-button {
   padding: 0.3rem 0.85rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--capsule-border);
   background: var(--color-surface-glass-strong);
   color: var(--color-foreground-2);
@@ -94,7 +95,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 /* Method selector pill */
 .method-selector select {
   width: auto;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: 0.5rem 0.85rem;
   font-weight: 700;
 }

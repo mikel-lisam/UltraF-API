@@ -1,3 +1,4 @@
+import { Layers } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useCollections } from '../hooks/useCollections';
 import { EmptyState } from '../components/common/EmptyState';
@@ -109,8 +110,8 @@ export function CollectionsPage() {
               {visible.map((collection) => (
                 <li key={collection.id}>
                   <div className="row" style={{ gap: '1rem', alignItems: 'center' }}>
-                    <span className="brand-mark" style={{ width: '2rem', height: '2rem' }}>
-                      <span style={{ display: 'grid', placeItems: 'center', width: '100%', height: '100%', fontSize: '0.9rem' }}>☰</span>
+                    <span className="quick-icon quick-icon-sm" aria-hidden>
+                      <Layers size={16} />
                     </span>
                     <div>
                       <strong>{collection.name}</strong>

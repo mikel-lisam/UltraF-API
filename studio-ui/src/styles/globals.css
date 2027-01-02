@@ -61,7 +61,7 @@ button,
   justify-content: center;
   gap: 0.45rem;
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: 0.55rem 1.1rem;
   background: var(--color-surface-glass-strong);
   color: var(--color-foreground);
@@ -76,7 +76,6 @@ button,
 }
 button:hover,
 .btn:hover {
-  transform: translateY(-1px);
   box-shadow: var(--shadow-md);
   border-color: var(--color-primary-ring);
 }
@@ -130,8 +129,8 @@ button.lg,
 input, select, textarea {
   width: 100%;
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.9rem;
   background: var(--color-surface-glass-strong);
   color: var(--color-foreground);
   transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
@@ -155,7 +154,7 @@ a:hover { text-decoration: underline; }
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   border: 1px solid var(--capsule-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   box-shadow: var(--panel-glow);
 }
 .panel-header {
@@ -174,7 +173,7 @@ a:hover { text-decoration: underline; }
 .card {
   display: block;
   padding: 1.4rem;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--color-surface-glass-strong);
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
@@ -183,7 +182,7 @@ a:hover { text-decoration: underline; }
   color: var(--color-foreground);
   text-decoration: none;
   transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
-  text-align: center;
+  text-align: left;
 }
 .card:hover {
   transform: translateY(-4px);
@@ -281,7 +280,7 @@ a:hover { text-decoration: underline; }
 /* ---- States (capsule, soft) ---- */
 .empty-state, .error-state, .loading-state, .access-warning {
   padding: 2rem 1.5rem;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--capsule-border);
   background: var(--color-surface-glass-strong);
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
@@ -310,7 +309,7 @@ a:hover { text-decoration: underline; }
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   padding: 1.75rem;
   max-width: 28rem;
@@ -356,7 +355,7 @@ a:hover { text-decoration: underline; }
   width: 100%;
   max-width: 26rem;
   padding: 2.5rem;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--color-surface-glass-strong);
   backdrop-filter: blur(24px) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(24px) saturate(var(--glass-saturate));
@@ -518,7 +517,7 @@ a:hover { text-decoration: underline; }
 .activity-log-filter {
   width: 100%;
   margin-bottom: 0.6rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: 0.4rem 0.9rem;
   font-size: 0.82rem;
 }
@@ -570,3 +569,25 @@ a:hover { text-decoration: underline; }
 .badge.danger { background: var(--color-danger-soft); color: var(--color-danger); }
 .badge.muted { background: var(--color-muted-soft); color: var(--color-muted); }
 
+
+/* ---- Login logo (transparent emblem, no container) ---- */
+.login-logo {
+  display: block;
+  height: 4.5rem;
+  width: auto;
+  margin: 0 auto;
+}
+
+/* ---- Selection + scrollbars ---- */
+::selection {
+  background: var(--color-primary-soft);
+}
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--color-muted); background-clip: padding-box; }

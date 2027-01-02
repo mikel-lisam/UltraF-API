@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
+import { Command, LogOut, Monitor, Moon, Search, Sun, type LucideIcon } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
 import { useAuth } from '../../features/auth/auth-context';
 import type { Theme } from '../../app/theme';
 
-const THEMES: { value: Theme; label: string; icon: string }[] = [
-  { value: 'light', label: 'Light', icon: '☀' },
-  { value: 'dark', label: 'Dark', icon: '☾' },
-  { value: 'system', label: 'Auto', icon: '◐' },
+const THEMES: { value: Theme; label: string; Icon: LucideIcon }[] = [
+  { value: 'light', label: 'Light', Icon: Sun },
+  { value: 'dark', label: 'Dark', Icon: Moon },
+  { value: 'system', label: 'Auto', Icon: Monitor },
 ];
 
 interface TopbarProps {
@@ -49,6 +50,7 @@ export function Topbar({ onOpenPalette }: TopbarProps) {
   return (
     <header className="topbar">
       <div className="search">
+        <Search className="search-icon" size={16} aria-hidden />
         <input
           aria-label="Global search"
           placeholder="Search routes, collections, tests…"
@@ -75,17 +77,19 @@ export function Topbar({ onOpenPalette }: TopbarProps) {
               aria-label={t.label}
               onClick={() => setTheme(t.value)}
             >
-              <span aria-hidden>{t.icon}</span>
+              <t.Icon size={15} aria-hidden />
             </button>
           ))}
         </div>
         {onOpenPalette && (
           <button className="ghost sm" type="button" onClick={onOpenPalette} aria-label="Command palette">
-            ⌘K
+            <Command size={15} />
+            <span>⌘K</span>
           </button>
         )}
         {authenticationRequired && (
           <button className="ghost sm" type="button" onClick={logout}>
+            <LogOut size={15} />
             Log out
           </button>
         )}
