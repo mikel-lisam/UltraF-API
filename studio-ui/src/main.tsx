@@ -8,6 +8,7 @@ import './styles/tokens.css';
 import './styles/themes.css';
 import './styles/layout.css';
 import './styles/editor.css';
+import './styles/responsive.css';
 
 // When the production build is embedded under /studio/, BASE_URL is
 // '/studio/' and the router must strip that prefix; in Vite dev it is '/'

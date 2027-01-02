@@ -47,7 +47,7 @@ export function PerformancePage() {
               <option key={m}>{m}</option>
             ))}
           </select>
-          <input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="Target path" style={{ flex: 1, minWidth: '12rem' }} />
+          <input className="target-input" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="Target path" />
           <label className="row text-sm muted" style={{ gap: '0.4rem' }}>
             Virtual users
             <input type="number" value={users} onChange={(event) => setUsers(Number(event.target.value))} style={{ width: '5rem' }} min={1} max={500} />

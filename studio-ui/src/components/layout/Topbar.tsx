@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Command, LogOut, Monitor, Moon, Search, Sun, type LucideIcon } from 'lucide-react';
+import { Command, LogOut, Menu, Monitor, Moon, Search, Sun, type LucideIcon } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
 import { useAuth } from '../../features/auth/auth-context';
 import type { Theme } from '../../app/theme';
@@ -12,11 +12,13 @@ const THEMES: { value: Theme; label: string; Icon: LucideIcon }[] = [
 
 interface TopbarProps {
   onOpenPalette?: () => void;
+  navigationOpen?: boolean;
+  onOpenNavigation?: () => void;
 }
 
 type ConnectionState = 'checking' | 'connected' | 'offline';
 
-export function Topbar({ onOpenPalette }: TopbarProps) {
+export function Topbar({ onOpenPalette, navigationOpen = false, onOpenNavigation }: TopbarProps) {
   const { theme, setTheme } = useTheme();
   const { authenticationRequired, logout } = useAuth();
   const [query, setQuery] = useState('');
@@ -49,6 +51,19 @@ export function Topbar({ onOpenPalette }: TopbarProps) {
 
   return (
     <header className="topbar">
+      {onOpenNavigation && (
+        <button
+          className="mobile-nav-btn ghost sm"
+          type="button"
+          onClick={onOpenNavigation}
+          aria-label={navigationOpen ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={navigationOpen}
+          aria-controls="studio-sidebar"
+          title={navigationOpen ? 'Close navigation' : 'Open navigation'}
+        >
+          <Menu size={20} aria-hidden />
+        </button>
+      )}
       <div className="search">
         <Search className="search-icon" size={16} aria-hidden />
         <input
@@ -66,7 +81,9 @@ export function Topbar({ onOpenPalette }: TopbarProps) {
           title="Studio backend health (polled every 30 seconds)"
         >
           <span className="connection-dot" style={dotStyle} />
-          {connection === 'connected' ? 'Connected' : connection === 'offline' ? 'Offline' : 'Checking…'}
+          <span className="connection-label">
+            {connection === 'connected' ? 'Connected' : connection === 'offline' ? 'Offline' : 'Checking…'}
+          </span>
         </span>
         <div className="theme-pill" role="group" aria-label="Theme">
           {THEMES.map((t) => (
@@ -84,13 +101,13 @@ export function Topbar({ onOpenPalette }: TopbarProps) {
         {onOpenPalette && (
           <button className="ghost sm" type="button" onClick={onOpenPalette} aria-label="Command palette">
             <Command size={15} />
-            <span>⌘K</span>
+            <span className="topbar-action-label">⌘K</span>
           </button>
         )}
         {authenticationRequired && (
           <button className="ghost sm" type="button" onClick={logout}>
             <LogOut size={15} />
-            Log out
+            <span className="topbar-action-label">Log out</span>
           </button>
         )}
       </div>

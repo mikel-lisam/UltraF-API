@@ -1,0 +1,677 @@
+/* ==========================================================================
+   UltraF Studio — Responsive layout
+   Imported last so breakpoint rules win over the base styles.
+
+   Breakpoints
+     ≤1280px  compact desktop: narrower sidebar, tighter content padding
+     ≤1150px  two-column editors stack vertically
+     ≤1024px  tablet: sidebar becomes an icon rail
+     ≤768px   phone/tablet portrait: sidebar becomes an off-canvas drawer
+     ≤640px   phone: headers, forms, lists and grids stack; topbar wraps
+     ≤420px   small phone: icon-only topbar actions, denser panels
+
+   The mobile drawer itself is state-driven in AppShell/Sidebar; these
+   rules only describe how it is presented at each width.
+   ========================================================================== */
+
+/* ---- Shared overflow guards (all widths) ---- */
+html,
+body,
+#root {
+  max-width: 100%;
+}
+
+main {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+.page,
+.panel,
+.card,
+.request-editor,
+.response-viewer,
+.test-builder,
+.test-inspector,
+.test-canvas,
+fieldset,
+label {
+  min-width: 0;
+}
+
+.resource-list li > *,
+.activity-event > * {
+  min-width: 0;
+}
+
+.resource-list code,
+.explorer-route-path {
+  overflow-wrap: anywhere;
+}
+
+.target-input {
+  flex: 1 1 14rem;
+  min-width: 12rem;
+}
+
+.variable-row > input {
+  flex: 1 1 9rem;
+}
+
+.variable-row > label {
+  flex: 1.4 1 11rem;
+}
+
+.variable-row > button {
+  flex-shrink: 0;
+}
+
+/* ---- Compact desktop ---- */
+@media (max-width: 1280px) {
+  .app-shell:not(.app-shell-collapsed) {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  main {
+    padding: 24px 24px 48px;
+  }
+
+  .topbar,
+  .workspace-bar {
+    padding-inline: 1.25rem;
+  }
+
+  .breadcrumbs {
+    padding-inline: 1.25rem;
+  }
+}
+
+/* ---- Editors stack before the sidebar collapses ---- */
+@media (max-width: 1150px) {
+  .editor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .topbar .search {
+    max-width: 22rem;
+  }
+}
+
+/* ---- Tablet: forced icon rail ---- */
+@media (max-width: 1024px) {
+  .app-shell,
+  .app-shell-collapsed {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    padding-inline: 10px;
+  }
+
+  .sidebar .brand {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 0 12px;
+  }
+
+  .sidebar .brand-logo {
+    width: 44px;
+    height: auto;
+  }
+
+  .brand-word,
+  .nav-section-title,
+  .nav-label,
+  .sidebar .footer-btn span,
+  .sidebar .footer-btn kbd,
+  .sidebar .studio-tag,
+  .sidebar .desktop-collapse-btn {
+    display: none;
+  }
+
+  .sidebar nav a {
+    justify-content: center;
+    gap: 0;
+    padding: 9px 0;
+  }
+
+  .sidebar .footer-btn {
+    justify-content: center;
+    padding: 9px 0;
+  }
+
+  .sidebar .nav-section {
+    margin-top: 10px;
+  }
+
+  .card:hover,
+  .stat-tile:hover {
+    transform: none;
+  }
+}
+
+/* ---- Phone / portrait tablet: off-canvas drawer ---- */
+@media (max-width: 768px) {
+  .app-shell,
+  .app-shell-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .app-main {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 70;
+    width: min(84vw, 320px);
+    height: 100vh;
+    height: 100dvh;
+    transform: translateX(-105%);
+    pointer-events: none;
+    box-shadow: var(--shadow-lg);
+    transition: transform 220ms var(--ease-out);
+  }
+
+  .sidebar-mobile-open {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: rgb(8 10 20 / 45%);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    cursor: pointer;
+  }
+
+  .sidebar-overlay:hover {
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* The drawer always shows the expanded navigation. */
+  .sidebar .brand {
+    flex-direction: row;
+    align-items: center;
+    padding: 2px 4px 16px;
+  }
+
+  .sidebar .brand-logo {
+    width: auto;
+    height: 34px;
+  }
+
+  .brand-word {
+    display: inline;
+  }
+
+  .nav-section-title {
+    display: block;
+  }
+
+  .nav-label {
+    display: inline;
+  }
+
+  .sidebar .desktop-collapse-btn {
+    display: none;
+  }
+
+  .sidebar .mobile-close-btn {
+    display: grid;
+    margin-left: auto;
+  }
+
+  .sidebar nav a {
+    justify-content: flex-start;
+    gap: 11px;
+    min-height: 2.75rem;
+    padding: 8px 10px;
+  }
+
+  .sidebar .footer-btn {
+    justify-content: flex-start;
+    min-height: 2.75rem;
+    padding: 8px 10px;
+  }
+
+  .sidebar .footer-btn span {
+    display: inline;
+  }
+
+  .sidebar .footer-btn kbd {
+    display: inline-block;
+  }
+
+  .sidebar .studio-tag {
+    display: block;
+  }
+
+  .mobile-nav-btn {
+    display: inline-flex;
+    width: 2.5rem;
+    min-width: 2.5rem;
+    padding-inline: 0;
+  }
+
+  .topbar {
+    gap: 0.65rem;
+    padding: 0.65rem 1rem;
+  }
+
+  .topbar .search {
+    max-width: 22rem;
+  }
+
+  .workspace-bar {
+    padding-inline: 1rem;
+  }
+
+  .breadcrumbs {
+    padding-inline: 1rem;
+  }
+
+  main {
+    padding: 22px 20px 44px;
+  }
+
+  /* 16px form text prevents iOS focus zoom and keeps controls tappable. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  button,
+  .btn {
+    min-height: 2.5rem;
+  }
+
+  button.sm,
+  .btn.sm {
+    min-height: 2.25rem;
+  }
+
+  .panel-header {
+    flex-wrap: wrap;
+  }
+}
+
+/* Short landscape phones: keep the drawer compact and scrollable. */
+@media (max-width: 768px) and (max-height: 560px) {
+  .sidebar .brand {
+    padding-bottom: 10px;
+  }
+
+  .sidebar .nav-section {
+    margin-top: 10px;
+  }
+
+  .sidebar .studio-tag {
+    display: none;
+  }
+}
+
+/* ---- Phone ---- */
+@media (max-width: 640px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .topbar .search {
+    flex: 1 1 9rem;
+    max-width: none;
+  }
+
+  .topbar-right {
+    flex: 1 1 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+
+  .connection-label {
+    display: none;
+  }
+
+  .workspace-bar {
+    padding: 0.45rem 0.75rem;
+  }
+
+  .workspace-switcher {
+    flex: 1 1 auto;
+  }
+
+  .workspace-switcher select {
+    flex: 1 1 auto;
+  }
+
+  .breadcrumbs {
+    padding: 0.55rem 0.75rem 0;
+  }
+
+  main {
+    padding: 16px 12px 36px;
+  }
+
+  .page-header {
+    margin-bottom: 18px;
+  }
+
+  .page-header h1 {
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+
+  .page-header p {
+    font-size: 0.9rem;
+  }
+
+  .page-header-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-header-row > *,
+  .page-header-row > .row {
+    max-width: 100%;
+  }
+
+  .page-header-row > .row {
+    flex-wrap: wrap;
+  }
+
+  .page-header-row select {
+    max-width: 100%;
+  }
+
+  .panel-header {
+    padding: 0.85rem 1rem;
+  }
+
+  .panel-body {
+    padding: 1rem;
+  }
+
+  .card {
+    padding: 1.1rem;
+  }
+
+  .request-editor,
+  .response-viewer,
+  .test-builder,
+  .test-inspector,
+  .test-canvas {
+    padding: 1.05rem;
+  }
+
+  .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .stat-tile {
+    padding: 0.9rem;
+  }
+
+  .stat-tile .stat-value {
+    font-size: 1.4rem;
+    overflow-wrap: anywhere;
+  }
+
+  .resource-list li {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 0.75rem;
+  }
+
+  .activity-event {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .activity-event > * {
+    overflow-wrap: anywhere;
+  }
+
+  .activity-event time {
+    flex-shrink: 0;
+  }
+
+  .explorer-route-item {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .explorer-route-item > .row {
+    flex-wrap: wrap;
+  }
+
+  .inline-form {
+    align-items: stretch;
+  }
+
+  .inline-form > * {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+
+  .inline-form > button {
+    flex: 1 1 8rem;
+  }
+
+  .target-input {
+    min-width: 0;
+  }
+
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .request-line {
+    align-items: stretch;
+  }
+
+  .method-selector {
+    flex: 1 1 8rem;
+  }
+
+  .method-selector select {
+    width: 100%;
+  }
+
+  .request-line .url-input {
+    flex: 1 1 12rem;
+  }
+
+  .key-value-row > input,
+  .key-value-row > select,
+  .assertion-editor > input,
+  .assertion-editor > select {
+    flex: 1 1 9rem;
+    width: auto;
+  }
+
+  .key-value-row > button,
+  .assertion-editor > button {
+    flex: 0 0 auto;
+  }
+
+  .variable-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .variable-row > * {
+    min-width: 0;
+  }
+
+  .variable-row > button {
+    justify-self: start;
+  }
+
+  .secret-field {
+    flex-wrap: nowrap;
+    margin: 0.45rem 0;
+  }
+
+  .secret-field input {
+    min-width: 0;
+  }
+
+  dl > div {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  dt {
+    flex: none;
+    min-width: 0;
+  }
+
+  .button-row {
+    justify-content: stretch;
+  }
+
+  .button-row > * {
+    flex: 1 1 8rem;
+  }
+
+  .toggle-row {
+    align-items: flex-start;
+  }
+
+  .toggle-label {
+    overflow-wrap: anywhere;
+  }
+
+  .dialog {
+    padding: 1.25rem;
+  }
+
+  .command-palette-item {
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .command-palette-section {
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .activity-panel {
+    width: min(92vw, 22rem);
+  }
+
+  .empty-state,
+  .error-state,
+  .loading-state,
+  .access-warning {
+    padding: 1.25rem 1rem;
+  }
+
+  .login-page {
+    padding: 0.75rem;
+  }
+
+  .login-card {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .login-logo {
+    height: 3.5rem;
+  }
+}
+
+/* ---- Small phone ---- */
+@media (max-width: 420px) {
+  main {
+    padding-inline: 10px;
+  }
+
+  .panel-header,
+  .panel-body {
+    padding-inline: 0.85rem;
+  }
+
+  .request-editor,
+  .response-viewer,
+  .test-builder,
+  .test-inspector,
+  .test-canvas {
+    padding: 0.9rem;
+  }
+
+  .card {
+    padding: 0.95rem;
+  }
+
+  .topbar-action-label {
+    display: none;
+  }
+
+  .connection-status {
+    gap: 0;
+  }
+
+  .theme-pill {
+    gap: 0.15rem;
+    padding: 0.2rem;
+  }
+
+  .theme-pill button {
+    padding: 0.35rem 0.45rem;
+  }
+
+  .workspace-switcher > span {
+    display: none;
+  }
+
+  .page-header-row > .row > * {
+    flex: 1 1 auto;
+  }
+
+  .resource-list li {
+    padding: 0.65rem;
+  }
+
+  .stat-tile .stat-value {
+    font-size: 1.25rem;
+  }
+
+  .login-card {
+    padding: 1.4rem 1rem;
+  }
+
+  .login-logo {
+    height: 3rem;
+  }
+}

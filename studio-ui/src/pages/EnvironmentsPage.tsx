@@ -84,7 +84,7 @@ function EnvironmentCard({
       <hr className="divider" />
       <div className="col" style={{ gap: '0.6rem' }}>
         {rows.map((row, index) => (
-          <div className="row" style={{ gap: '0.5rem', alignItems: 'flex-end' }} key={row.id}>
+          <div className="row variable-row" style={{ gap: '0.5rem', alignItems: 'flex-end' }} key={row.id}>
             <input
               aria-label={`Variable ${index + 1} name`}
               placeholder="NAME"

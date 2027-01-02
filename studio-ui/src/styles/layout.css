@@ -8,6 +8,7 @@
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr);
   height: 100vh;
+  height: 100dvh;
   transition: grid-template-columns 240ms var(--ease-out);
 }
 .app-shell-collapsed {
@@ -19,6 +20,7 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   padding: 20px 14px 14px;
@@ -39,6 +41,7 @@
 .brand-logo {
   height: 34px;
   width: auto;
+  max-width: 100%;
   display: block;
   flex-shrink: 0;
 }
@@ -79,8 +82,13 @@
 }
 .sidebar-collapsed .brand {
   flex-direction: column;
+  align-items: center;
   gap: 10px;
   padding-bottom: 12px;
+}
+.sidebar-collapsed .brand-logo {
+  width: 44px;
+  height: auto;
 }
 .sidebar-collapsed .collapse-btn {
   margin: 0;
@@ -218,6 +226,7 @@
   min-width: 0;
   min-height: 0;
   height: 100vh;
+  height: 100dvh;
 }
 
 /* ---- Topbar ---- */
@@ -238,9 +247,12 @@
 }
 .topbar .search {
   flex: 1;
+  min-width: 0;
   max-width: 26rem;
   position: relative;
 }
+.mobile-nav-btn { display: none; flex-shrink: 0; }
+.sidebar .mobile-close-btn { display: none; }
 .topbar .search input {
   padding-left: 2.5rem;
   border-radius: var(--radius-md);
@@ -253,7 +265,7 @@
   color: var(--color-muted);
   pointer-events: none;
 }
-.topbar .topbar-right { display: flex; align-items: center; gap: 0.65rem; margin-left: auto; }
+.topbar .topbar-right { display: flex; align-items: center; flex-wrap: wrap; min-width: 0; gap: 0.65rem; margin-left: auto; }
 
 .theme-pill {
   display: inline-flex;
@@ -281,9 +293,10 @@
 
 /* ---- Workspace switcher ---- */
 .workspace-bar { padding: 0.45rem 1.5rem; }
-.workspace-switcher { display: flex; align-items: center; gap: 0.5rem; }
+.workspace-switcher { display: flex; align-items: center; min-width: 0; max-width: 100%; gap: 0.5rem; }
 .workspace-switcher select {
   width: auto;
+  max-width: 100%;
   border-radius: var(--radius-md);
   padding: 0.4rem 0.9rem;
 }
@@ -390,10 +403,6 @@ main {
   gap: 1.25rem;
   align-items: start;
 }
-@media (max-width: 1150px) {
-  .editor-layout { grid-template-columns: 1fr; }
-}
-
 /* ---- Stat tiles ---- */
 .stat-grid {
   display: grid;
@@ -415,34 +424,4 @@ main {
 .stat-tile .stat-value { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
 .stat-tile .stat-label { color: var(--color-muted); font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 0.3rem; }
 
-/* ---- Responsive: sidebar becomes a top strip with scrollable nav ---- */
-@media (max-width: 900px) {
-  .app-shell,
-  .app-shell-collapsed { grid-template-columns: 1fr; height: auto; }
-  .sidebar {
-    position: sticky;
-    top: 0;
-    height: auto;
-    padding: 10px 12px;
-    border-right: none;
-    border-bottom: 1px solid var(--color-border);
-    z-index: 30;
-  }
-  .sidebar .brand { padding: 0 0 8px; }
-  .sidebar .brand .collapse-btn { display: none; }
-  .sidebar nav {
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 0 0 2px;
-  }
-  .nav-section { margin-top: 0; display: inline; }
-  .nav-section-title { display: none; }
-  .sidebar nav ul { flex-direction: row; gap: 6px; width: max-content; }
-  .sidebar nav a { white-space: nowrap; justify-content: flex-start; padding: 7px 10px; gap: 8px; }
-  .sidebar .sidebar-footer { display: none; }
-  .app-main { height: auto; }
-  main { overflow: visible; padding: 18px 16px 40px; }
-  .topbar { padding: 0.6rem 1rem; }
-  .workspace-bar { padding: 0.45rem 1rem; }
-  .breadcrumbs { padding: 0.6rem 1rem 0.2rem; }
-}
+/* Breakpoint-specific layout rules live in responsive.css (imported last). */

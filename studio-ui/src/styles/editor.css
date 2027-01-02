@@ -13,6 +13,7 @@
   background: var(--color-surface-glass-strong);
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  min-width: 0;
   border: 1px solid var(--capsule-border);
   box-shadow: var(--panel-glow);
 }
@@ -28,12 +29,13 @@
   gap: 0.65rem;
   align-items: center;
   justify-content: flex-start;
+  min-width: 0;
   margin: 0.85rem 0;
 }
 .request-actions { justify-content: flex-end; }
 
-.request-line .url-input { flex: 1; display: flex; gap: 0.65rem; }
-.request-line input { flex: 1; min-width: 12rem; }
+.request-line .url-input { flex: 1 1 14rem; min-width: 0; display: flex; gap: 0.65rem; }
+.request-line input { flex: 1; min-width: 0; }
 
 .code-editor,
 .code-editor textarea { display: block; width: 100%; }
@@ -45,7 +47,9 @@
 
 .json-viewer,
 .response-body {
-  overflow: auto;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
   max-height: 32rem;
   padding: 1rem;
   border-radius: var(--radius-md);
@@ -56,9 +60,9 @@
   font-size: 0.85rem;
 }
 
-dl > div { display: flex; gap: 1rem; margin: 0.4rem 0; }
-dt { font-weight: 600; min-width: 8rem; }
-dd { margin: 0; overflow-wrap: anywhere; }
+dl > div { display: flex; min-width: 0; gap: 1rem; margin: 0.4rem 0; }
+dt { font-weight: 600; flex: 0 1 8rem; min-width: 0; }
+dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
 .test-node {
   display: flex;
@@ -93,8 +97,10 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .copy-button:hover { color: var(--color-primary); border-color: var(--color-primary-ring); }
 
 /* Method selector pill */
+.method-selector { min-width: 0; }
 .method-selector select {
   width: auto;
+  max-width: 100%;
   border-radius: var(--radius-sm);
   padding: 0.5rem 0.85rem;
   font-weight: 700;
@@ -103,5 +109,16 @@ dd { margin: 0; overflow-wrap: anywhere; }
 /* Key-value rows */
 .key-value-row input,
 .key-value-row select {
+  flex: 1 1 9rem;
+  min-width: 0;
   border-radius: var(--radius-sm);
 }
+.assertion-editor > input,
+.assertion-editor > select {
+  flex: 1 1 9rem;
+  min-width: 0;
+  width: auto;
+}
+.secret-field { min-width: 0; }
+.secret-field input { flex: 1; min-width: 0; }
+.secret-field label { min-width: 0; }
